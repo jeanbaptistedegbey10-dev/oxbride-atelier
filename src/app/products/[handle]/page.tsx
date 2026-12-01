@@ -107,7 +107,7 @@ export default async function ProductPage({
 
   return (
     <main className="min-h-screen bg-[#F9F8F6] text-stone-900">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* ========================================================================
             Bannière d'en-tête — Bienvenue avant la découverte du produit
             ======================================================================== */}
@@ -116,7 +116,7 @@ export default async function ProductPage({
         {/* ========================================================================
             Mise en page haute couture : galerie ~7 colonnes | infos ~5 colonnes
             ======================================================================== */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-x-12 gap-y-16 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-6 gap-y-10 items-start">
           <div className="lg:col-span-7">
             <ProductGallery product={product} />
           </div>

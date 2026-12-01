@@ -70,19 +70,19 @@ export default function VariantSelector({
   if (optionGroups.length === 0) return null;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       <span className="block text-[10px] uppercase tracking-widest text-stone-500 font-sans font-medium">
         Déclinaisons
       </span>
-      <div className="grid grid-cols-1 gap-4">
+      <div className="grid grid-cols-1 gap-2">
         {optionGroups.map((group) => (
-          <div key={group.name} className="space-y-2">
+          <div key={group.name} className="space-y-1">
             <label
               className="block text-[10px] md:text-xs uppercase tracking-widest text-stone-600 font-sans font-medium leading-none"
             >
               {group.name}
             </label>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5">
               {group.values.map((value) => {
                 const isSelected = selections[group.name] === value;
                 return (
@@ -91,10 +91,10 @@ export default function VariantSelector({
                     type="button"
                     onClick={() => handleSelect(group.name, value)}
                     aria-pressed={isSelected}
-                    className={`whitespace-nowrap border rounded-none px-5 py-2.5 text-xs font-sans transition-all duration-200 active:scale-95 ${
+                    className={`whitespace-nowrap border rounded-none px-2 py-1 text-xs font-sans transition-all duration-200 active:scale-95 ${
                       isSelected
-                        ? 'border-stone-900 bg-stone-900 text-white'
-                        : 'border-stone-300/60 bg-stone-50/60 text-stone-700 hover:border-stone-500/80 hover:bg-stone-200/60'
+                        ? 'border-[#C8B094] bg-[#B89768] text-white'
+                        : 'border-stone-300/60 bg-stone-50/60 text-stone-700 hover:border-[#B89768]/40 hover:bg-[#F2ECE4]'
                     }`}
                   >
                     {value}

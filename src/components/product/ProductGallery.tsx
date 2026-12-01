@@ -1,6 +1,8 @@
 /** @file
  * OXBride Atelier — Galerie produit Neo-Luxe.
- * Image principale avec hauteur maîtrisée (max-h-[600px]) et centrée.
+ * Image principale au format carré ou portrait (jamais paysage),
+ * cadrage haut préservé via object-cover object-top (tête de la silhouette
+ * jamais tranchée en haut du cadre), hauteur maîtrisée (max-h-[70vh]).
  * Miniatures à gauche en colonne verticale sur desktop,
  * en ligne horizontale défilable en dessous sur mobile.
  * Clic sur une miniature pour changer le visuel principal.
@@ -79,7 +81,7 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
   if (images.length === 0) {
     return (
       <section className="w-full space-y-6">
-        <div className="w-full max-w-[600px] aspect-[3/4] lg:aspect-[4/5] max-h-[600px] rounded-3xl bg-stone-200/40 border border-stone-200/60 flex items-center justify-center mx-auto">
+        <div className="w-full max-w-[440px] aspect-square rounded-3xl bg-stone-200/40 border border-stone-200/60 flex items-center justify-center mx-auto">
           <span className="text-stone-400 font-sans text-xs tracking-widest uppercase">
             Visuel indisponible
           </span>
@@ -95,12 +97,12 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
           Mobile   : image au-dessus, miniatures en ligne horizontale en dessous
           Desktop  : miniatures à gauche (colonne), image principale à droite
           ======================================================================== */}
-      <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start w-full">
+      <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 items-start w-full">
 
         {/* ========================================================================
             Image principale — hauteur maîtrisée, centrée
             ======================================================================== */}
-        <div ref={imageRef} className="order-1 lg:order-2 flex-1 relative w-full aspect-[3/4] lg:aspect-[4/5] max-h-[600px] rounded-3xl overflow-hidden border border-stone-200 bg-stone-100/40 shadow-[0_20px_60px_rgba(0,0,0,0.06)] mx-auto lg:mx-0">
+        <div ref={imageRef} className="order-1 lg:order-2 relative w-full max-w-[440px] aspect-square rounded-3xl overflow-hidden border border-stone-200 bg-stone-100/40 shadow-[0_20px_60px_rgba(0,0,0,0.06)] mx-auto lg:mx-0">
         <motion.div
           initial={false}
           animate={imageVariants.show}
@@ -113,7 +115,7 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 55vw, 35vw"
             quality={95}
             priority={currentIndex === 0}
-            className="object-cover object-center w-full h-full"
+            className="object-cover object-top w-full h-full"
             src={currentImage.url}
             alt={currentImage.altText}
           />
@@ -129,9 +131,9 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
                 goTo((currentIndex - 1 + images.length) % images.length);
               }}
               aria-label="Visuel précédent"
-              className="absolute left-6 top-1/2 -translate-y-1/2 z-20 w-14 h-14 rounded-none border border-white/60 bg-white/70 text-stone-900 hover:bg-stone-900 hover:text-white transition-all duration-300 flex items-center justify-center active:scale-95"
+              className="absolute left-6 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full border border-white/60 bg-white/70 text-stone-900 hover:bg-stone-900 hover:text-white transition-all duration-300 flex items-center justify-center active:scale-95"
             >
-              <ChevronLeft className="h-5 w-5" />
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -140,9 +142,9 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
                 goTo((currentIndex + 1) % images.length);
               }}
               aria-label="Visuel suivant"
-              className="absolute right-6 top-1/2 -translate-y-1/2 z-20 w-14 h-14 rounded-none border border-white/60 bg-white/70 text-stone-900 hover:bg-stone-900 hover:text-white transition-all duration-300 flex items-center justify-center active:scale-95"
+              className="absolute right-6 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full border border-white/60 bg-white/70 text-stone-900 hover:bg-stone-900 hover:text-white transition-all duration-300 flex items-center justify-center active:scale-95"
             >
-              <ChevronRight className="h-5 w-5" />
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </>
         )}
@@ -179,7 +181,7 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
 
             <div
               ref={thumbsRef}
-              className="flex flex-row lg:flex-col gap-2 overflow-x-auto pb-2 -mx-4 lg:mx-0 lg:flex-1 lg:min-h-0 lg:overflow-x-hidden lg:overflow-y-auto lg:pb-0 lg:pr-1 items-center lg:items-start custom-scrollbar"
+              className="flex flex-row lg:flex-col gap-1 overflow-x-auto pb-2 -mx-4 lg:mx-0 lg:flex-1 lg:min-h-0 lg:overflow-x-hidden lg:overflow-y-auto lg:pb-0 lg:pr-1 items-center lg:items-start custom-scrollbar"
             >
               {images.map((image, index) => (
                 <button
@@ -187,7 +189,7 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
                   type="button"
                   onClick={() => goTo(index)}
                   aria-label={`Visuel ${index + 1}`}
-                  className={`shrink-0 ${
+                  className={`shrink-0 aspect-square ${
                     currentIndex === index
                       ? 'w-16 h-16 lg:w-20 lg:h-20 border-stone-900 ring-2 ring-offset-2 ring-stone-900 bg-stone-100 shadow-sm'
                       : 'w-16 h-16 lg:w-20 lg:h-20 border-stone-300/50 bg-stone-100/40 hover:border-stone-500/40'
@@ -196,7 +198,7 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
                   <Image
                     fill
                     quality={85}
-                    className="object-cover object-center rounded-xl"
+                    className="object-cover object-top rounded-xl"
                     src={image.url}
                     alt={image.altText}
                   />

@@ -12,9 +12,9 @@ interface ProductHeroProps {
 
 export default function ProductHero({ product }: ProductHeroProps) {
   return (
-    <section className="bg-[#F9F8F6] border-b border-stone-200/70 mt-16">
+    <section className="bg-[#F9F8F6] border-b border-stone-200/70">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="py-12 md:py-16">
+        <div className="py-6 md:py-8">
           <nav className="flex items-center gap-1 text-xs font-sans uppercase tracking-widest text-stone-500">
             <Link href="/" className="hover:text-stone-900 transition-colors">
               Accueil

@@ -1,4 +1,7 @@
+'use client';
+
 import Header from "@/components/navigation/Header";
+import HeaderInternal from "@/components/navigation/HeaderInternal";
 import Footer from "@/components/layout/Footer";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { WishlistProvider } from "@/components/wishlist/WishlistProvider";
@@ -6,6 +9,7 @@ import { AccountProvider } from "@/components/account/AccountProvider";
 import CartDrawer from "@/components/cart/CartDrawer";
 import WishlistDrawer from "@/components/wishlist/WishlistDrawer";
 import { Geist, Geist_Mono } from "next/font/google";
+import { usePathname } from "next/navigation";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -23,14 +27,23 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+
   return (
     <html lang="fr" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-screen flex flex-col bg-background text-foreground antialiased">
+      <body className="min-h-screen flex flex-col bg-[#F9F8F6] text-stone-900 antialiased">
         <CartProvider>
           <WishlistProvider>
             <AccountProvider>
-              {/* Le Header global avec le méga-menu */}
-              <Header />
+              {isHome ? (
+                <Header />
+              ) : (
+                <>
+                  <HeaderInternal />
+                  <div className="pt-8 md:pt-10 lg:pt-12 bg-[#F9F8F6]" />
+                </>
+              )}
 
               {/* Contenu de la page */}
               <div className="flex-1">{children}</div>

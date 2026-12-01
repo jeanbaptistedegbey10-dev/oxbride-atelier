@@ -37,12 +37,14 @@
 
 ## Architecture — Fiche produit (`/products/[handle]`)
 - `page.tsx` (serveur) : `grid lg:grid-cols-12` → galerie `col-span-7` | `ProductInfo` sticky `col-span-5`.
-- `ProductInfo` (client) : titre, prix, variantes, CTA panier/devis. **Ne contient plus les accordéons.**
+- `ProductInfo` (client) : titre, prix, variantes, CTA panier/devis. **Ne contient plus les accordéons.** Aucun `overflow-x-auto` / `overflow-hidden` / `translate-*` ni panneau ou overlay coulissant — le contenu est rendu directement dans le flux de la colonne droite.
 - `ProductAccordion` (client) : rendu **pleine largeur**, sous le duo image/variantes et **au-dessus** de `ProductRecommendations`.
 - `ProductGallery` (client) :
-  - Image principale `aspect-[3/4] lg:aspect-[4/5] max-h-[600px]`, centrée.
+  - Image principale **carrée** (`aspect-square`, `w-full max-w-[440px]`), **jamais paysage**, avec `object-cover object-top` (jamais `object-center`) afin que la tête et le haut de la silhouette ne soient jamais tranchés en haut du cadre. **Aucune `max-h-[...]`** qui laisserait un vide blanc en dessous.
+  - Vignettes de galerie **carrées** (`aspect-square`), `object-cover object-top` sur les visuels de tenues/portraits afin de préserver le haut de la tête et de la silhouette.
   - Colonne de miniatures à gauche (`lg:w-[90px]`) en **flex column** : `ChevronUp` (haut) → zone `flex-1 min-h-0 overflow-y-auto` → `ChevronDown` (bas). **Aucun `absolute`** : pas de chevauchement avec la dernière miniature.
   - Hauteur de la colonne **strictement synchronisée** à l'image via `ResizeObserver` → variable CSS `--thumb-height` (`lg:h-[var(--thumb-height,600px)]`).
+  - Flèches de navigation sur l'image principale : `w-8 h-8 rounded-full` centrées verticalement, icônes `h-4 w-4`.
   - Défilement fluide : `scrollBy({ top: ±120, behavior: 'smooth' })`.
   - Mobile : miniatures en ligne horizontale défilable (pas de flèches).
   - Scrollbar discrète : utilitaire `.custom-scrollbar` (dans `globals.css`).
@@ -66,6 +68,22 @@
 - Cartes : `CollectionProductCard` (client) — bordure délicate, ombre douce, zoom au survol, **galerie interactive** (flèches + points) si plusieurs images.
 - Données : `getCollectionsWithCount` récupère `productsCount` via Storefront API ; `ShopifyCollectionNode` étendu avec `productsCount`.
 
+## Espacement haut & proportions fiche produit
+
+- **Réduction de l'espace haut** : `ProductHero` utilise `py-6 md:py-8` (au lieu de `py-12 md:py-16`) car le layout fournit déjà un spacer `pt-8 md:pt-10 lg:pt-12` (réduit de `pt-12 md:pt-14 lg:pt-16`) sous `HeaderInternal`. Le `gap-y` du grid produit est `gap-y-10` (au lieu de `gap-y-12`). Le gap galerie → image principale est `gap-4 lg:gap-6`, le gap entre miniatures est `gap-1`. Le gap entre galerie et `ProductInfo` est `gap-6 lg:gap-6` (réduit de `lg:gap-x-8`) pour rapprocher les deux colonnes. Le conteneur global est `max-w-6xl mx-auto` (au lieu de `max-w-7xl`) pour centrer le bloc produit sans laisser de vide latéral excessif. Aucun `pt-*`/`mt-*` supplémentaire ne doit être ajouté en tête de la page produit.
+- **Galerie sans scroll** : l'image principale est limitée par `max-w-[440px]` + `aspect-square` (au lieu de `max-h-[70vh]` / `max-h-[600px]`) pour que la pièce et sa galerie de vignettes soient visibles en entier dès l'arrivée sur la page, sans scroller.
+- **Équilibrage colonne droite (`ProductInfo`)** : conteneur `min-w-0 w-full max-w-xl flex flex-col h-full justify-between gap-4` pour cadrer strictement le contenu sans débordement à droite et aligner la hauteur sur l'image principale de gauche ; titre `text-xl md:text-2xl` (serif) avec `leading-[1.28]` + `break-words`, prix `text-base`, bloc titre/prix en `space-y-1`, boutons `py-2.5 px-5` avec icônes `w-4 h-4`, bouton cœur en `shrink-0` — afin que la colonne d'informations s'harmonise en hauteur et en largeur avec le bloc image + galerie de gauche sur la première ligne.
+- **Compacité déclinaisons (`VariantSelector`)** : pastilles `px-2 py-1 text-xs` avec `gap-1.5` entre puces COLOR / US SIZE, `gap-2` entre groupes de déclinaisons, racine `space-y-2` — afin que la zone déclinaisons reste compacte et n'allonge pas la colonne droite au-delà de l'image principale.
+- **Section recommandations (`ProductRecommendations`)** : padding/marge inférieur `pb-16 md:pb-24 mb-12 md:mb-16` pour créer une respiration nette avant le `Footer`.
+
+## Boutons & états actifs en doré (remplacement du noir)
+
+- **Bouton principal** (`Ajouter au panier` / `Sur devis`) : `bg-[#B89768] border-[#C8B094] text-white`, hover `bg-[#9A7B5B] border-[#9A7B5B]`. Remplace `bg-stone-900` / `border-stone-900`. Icônes `w-4 h-4`.
+- **Variante active** (`VariantSelector`) : `bg-[#B89768] border-[#C8B094] text-white`. Remplace `bg-stone-900` / `border-stone-900`.
+- **Pastilles de variante** (`VariantSelector`, COLOR / US SIZE) : `px-2 py-1 text-xs`, `gap-1.5` entre puces, `gap-2` entre groupes ; état actif `bg-[#B89768] border-[#C8B094] text-white`.
+- **Wishlist actif** : `border-[#C8B094] bg-[#F2ECE4] text-[#B89768]`. **Wishlist inactif** : hover `border-[#C8B094] text-[#B89768]`. Icônes `w-4 h-4`.
+- Toutes les icônes SVG conservent leur taille fixe (`w-4 h-4` / `w-5 h-5`) et `aria-hidden="true"`.
+
 ## Interdiction stricte (rappel)
 - Le tri/filtrage et la récupération de données se font côté serveur ; ne jamais dupliquer la logique métier dans un composant client.
 - Ne jamais introduire de `absolute` pour la colonne de miniatures (cf. bug de chevauchement corrigé).
@@ -73,7 +91,7 @@
 ## Architecture — Footer global (`src/components/layout/Footer.tsx`)
 - **Client Component** (`'use client'`) : newsletter interactive + retour en haut + année dynamique via `useEffect`.
 - **Fond lumineux** : `bg-[#EFEAE4]` (pierre) avec accents dorés/sable (`#9A7B5B` / `#C8B094`) et champagne poudré (`#F9F8F6`).
-- **3 colonnes** : Identité + Newsletter | Collections | La Maison & Salons.
+- **4 colonnes** (`grid-cols-1 sm:grid-cols-2 lg:grid-cols-4`, `gap-8 lg:gap-10`) : Identité + Newsletter | Collections | La Maison | Salons & Coordonnées.
 - **Barre inférieure** : réseaux sociaux (icônes SVG), mentions légales, copyright dynamique, bouton retour en haut.
 - **Intégration** : `<Footer />` ajouté dans `src/app/layout.tsx` (sous `{children}`, après `</div>`).
 
@@ -129,6 +147,10 @@
   5. Deux Lieux & CTA : grille `lg:grid-cols-2`, cartes avec infos pratiques + CTA final.
 - **Icônes** : toutes dimensionnées (`w-4 h-4` ou `w-5 h-5`), `aria-hidden="true"` systématique.
 - **Typographie** : Serif pour titres, Sans pour corps, `tracking-[0.3em]` pour eyebrows.
+- **Enrichissements visuels** :
+  - Images dans toutes les sections (portrait fondatrice, images des deux lieux, visuels matières) avec `object-cover object-top` sur les portraits/tenues.
+  - Touches de couleur dorée/champagne (`#9A7B5B` / `#C8B094`) sur fonds clairs (`#F9F8F6` / `#F2ECE4`) : lignes séparatrices, badges, tags, bordures interactives.
+  - Animations Framer Motion discrètes : `fadeIn` sur le hero, `fadeUp` sur les sections, `staggerChildren` sur les grilles de cartes, `group-hover:scale-105` sur les images, transitions `duration-500 ease-out`.
 
 ## Architecture — Panier (Cart) & Liste de souhaits (Wishlist)
 
@@ -161,12 +183,28 @@
   - **Icônes à droite** : Recherche, **Compte** (lien `<Link href="/compte">` avec `User`), **Liste de souhaits** (bouton `openWishlist()` + `Heart`), **Panier** (bouton `openCart()` + `ShoppingBag`) — **sélecteur de devise retiré**.
   - **Espacement responsive ~1400px** : `gap-2 xl:gap-4`, `px-4 xl:px-8`, `shrink-0` sur chaque action — **zéro compression/superposition** à droite, espace suffisant pour `FICHE COLLECTION` du Hero.
   - **Badges chiffrés** (panier & wishlist) : positionnés `-top-1 -right-1`, taille `h-4 w-4` (`min-w-[1.25rem]`), texte `text-[9px]`, fond `bg-amber-500` — **nets, lisibles, ne masquent pas l'icône**.
-  - **Arrière-plan au scroll** : transparent au Hero (`bg-transparent`, hover effects), **plein et opaque au scroll** (`bg-[#F9F8F6] border border-stone-200/80 shadow-lg`), textes/icônes en `text-[#2D2825]` pour contraste.
+  - **Arrière-plan au scroll** : transparent au Hero (`bg-transparent`, hover effects), **plein et opaque au scroll** (`bg-[#F9F8F6] border border-stone-200/80 shadow-lg`), liens/icônes en **`text-stone-900`** (liens) / `text-[#2D2825]` (icônes et boutons) pour contraste parfait sur fond clair.
   - **Scroll behavior** : barre masquée au **scroll vers le bas** (`scrollY > lastScrollY && scrollY > 100`), réapparue instantanément au **scroll vers le haut** — `isHeaderVisible` state + Framer Motion `y`/`opacity` animation.
 - **Hero** : logo **toujours visible** en haut à gauche aligné avec le bloc du bas (`top-4 sm:top-5 left-6 md:left-12`) ; `FICHE COLLECTION` aligné verticalement sur la même ligne que le Header (`top-4 sm:top-5` droite) avec `shrink-0` + `whitespace-nowrap` ; lecture automatique **toujours active** (pas de bouton `AUTOPLAY`), intervalle 4,8 s ; contrôles restants = flèches, pagination, CTA `DÉCOUVRIR LA COLLECTION`.
 - **ProductInfo** : bouton « AJOUTER AU PANIER » → `addItem()` (variante sélectionnée) + cœur favoris (toggle). Cœur rempli si déjà en liste.
 - **CollectionProductCard** : cœur discret en haut à droite (z-20 au-dessus du lien z-10), toggle wishlist.
 - **Règle icônes** : toutes dimensionnées (`w-4 h-4` / `w-5 h-5`), `aria-hidden="true"`.
+
+### Header interne (pages autres que `/`) — `HeaderInternal.tsx`
+- Composant client dédié rendu sur toutes les pages sauf `/` (géré par `layout.tsx` via `usePathname()`).
+- **Fixe en permanence** : `fixed top-0 inset-x-0 z-40`, pas de masquage au scroll, pas d'apparition conditionnelle du logo, pas d'écouteur de position de scroll qui le cacherait.
+- Fond opaque `bg-[#F9F8F6] border-b border-stone-200/80 shadow-sm`, toujours visible.
+- Aucun conteneur parent ne bloque `position: fixed`.
+- Même contenu que le Header principal : logo à gauche (toujours visible), navigation centrée (`Collections`, `L'Atelier`, `Rendez-vous`), icônes à droite (Recherche, Compte → `/compte`, Liste de souhaits, Panier) avec badges chiffrés (`-top-1 -right-1`, `h-4 w-4 min-w-[1.25rem]`, `text-[9px]`, `bg-amber-500`).
+- Couleurs : texte/icônes en `text-[#2D2825]/90`, boutons d'action en `bg-white/80 border border-stone-200/80 text-[#2D2825]/70 hover:bg-white hover:text-[#2D2825]`.
+- **Mega-menu identique à l'accueil (`Header.tsx`)** : panneau enfant direct de l'item `Collections` (`relative group`), positionné `absolute top-full left-1/2 -translate-x-1/2 mt-6 w-[90vw] max-w-5xl`, centré sous le lien "Collections", fond `bg-black/50 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl z-50`, 4 colonnes `grid grid-cols-4 gap-8`, titres `text-white`, liens `text-white/90 ... hover:text-white`. Aucun élément de la barre ni espacement parasite n'apparaît au-dessus ou en dessous du panneau.
+- Menu mobile overlay identique (fond `bg-black/90 backdrop-blur-xl`, liens sur fond blanc/10).
+- `layout.tsx` ajoute un `div` de `pt-12 md:pt-14 lg:pt-16` après `<HeaderInternal />` pour décaler le contenu sous la barre fixe (espace haut maîtrisé, proportionné à la hauteur du header interne, sans excès de vide au-dessus du fil d'Ariane ou du titre de page).
+- **Correspondance aux 12 collections** : le mega-menu (Header et HeaderInternal) liste exactement les 12 collections de l'accueil, organisées en 4 colonnes :
+  1. Robes de Mariée : Royale (`/collections/robes-de-mariee-royale`), Contemporaine (`/collections/robes-de-mariee-contemporaine`), Sirène (`/collections/robes-de-mariee-sirene`)
+  2. Tailoring & Homme : Smokings Exception (`/collections/smokings-exception`), Costumes Tailoring Moderne (`/collections/costumes-tailoring-moderne`), Garçons d'Honneur (`/collections/garcons-dhonneur`)
+  3. Ensembles Couple : Mixte (`/collections/ensembles-couple-mixte`), Prestige (`/collections/ensembles-couple-prestige`), Intemporel (`/collections/ensembles-couple-intemporel`)
+  4. Cérémonie & Joaillerie : Cortège Demoiselles d'Honneur (`/collections/cortege-demoiselles-dhonneur`), Alliances & Joaillerie (`/collections/alliances-joaillerie`), Couronnes & Diadèmes (`/collections/couronnes-diademes`)
 
 ### Placement `/sur-mesure`
 - **Présent uniquement dans le Footer** (`maisonLinks`), **jamais dans `Header.tsx`** (menu principal reste épuré : Collections, L'Atelier, Rendez-vous uniquement).
@@ -250,6 +288,7 @@
   - **Non connecté** : onglets « Se connecter » / « Créer un compte », formulaires avec états de chargement (`Loader2`) et messages (succès/erreur).
   - **Connecté** : en-tête profil + mode (`Compte connecté à la boutique` | `Mode portfolio (données locales)`), consultation (grille `dl`/`dd`) ↔ édition (formulaire complet), déconnexion.
   - **Suppression du compte** : confirmation en deux étapes, feedback d'erreur si Shopify refuse (repli local).
+  - **Téléchargement des données** : bouton « Télécharger mes données » génère un fichier JSON (`oxb-donnees-client-YYYY-MM-DD.json`) contenant le profil (`oxb-account-v1`) et la session (`oxb-account-auth-v1`).
 - **Intégration Shopify** : `POST /api/account/register|login|logout|update|delete` (mutations Storefront API `customerCreate` / `customerAccessTokenCreate` / `customerUpdate` / `customerAccessTokenDelete` / `customerDelete`).
   - Repli local automatique : si la boutique est en mode démo / protégée / scope client absent → `mode: 'local'`, l'UI reste fonctionnelle.
   - Identifiants de démonstration persistés dans `oxb-account-demo-v1`.
@@ -257,5 +296,13 @@
 - **Palette** : fond `bg-[#F9F8F6]`, sections alternatives `bg-[#F2ECE4]` / `bg-[#FAF7F3]`, cartes `bg-white/90`, accents `#9A7B5B` / `#C8B094`.
 - **Icônes** : toutes dimensionnées (`w-4 h-4` / `w-5 h-5`), `aria-hidden="true"`.
 - **Liens** : `/wishlist`, `/rendez-vous`, `/collections`, `/sur-mesure`, `/latelier` (cohérents avec la règle anti-404).
+
+## Espacement haut harmonisé des pages internes
+
+Le layout (`src/app/layout.tsx`) fournit déjà un spacer (`pt-12 md:pt-14 lg:pt-16`) sous `HeaderInternal` sur toutes les pages internes. **Aucune page interne ne doit ajouter de `pt-*` / `mt-*` en tête de sa première section** (cela créerait un double espacement et des marges hétérogènes). Le spacer du layout est l'unique espace de respiration entre la barre fixe et le contenu. Seuls les `pb-*` et les espacements inter-sections (`gap`, `mt` entre sections) sont autorisés.
+
+Pages concernées : `/collections`, `/collections/[handle]`, `/products/[handle]`, `/latelier`, `/rendez-vous`, `/sur-mesure`, `/wishlist`, `/compte`, `/mentions-legales`, `/politique-confidentialite`, `/cgv`, `/accessibilite`.
+
+---
 
 ## Règle critique — Cohérence des routes & anti-404 (NAVIGATION)

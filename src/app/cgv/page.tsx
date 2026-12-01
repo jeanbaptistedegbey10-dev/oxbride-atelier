@@ -9,7 +9,7 @@ import { ArrowRight } from 'lucide-react';
 export default function CgvPage() {
   return (
     <main className="min-h-screen bg-[#F9F8F6] text-stone-900">
-      <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-32">
+      <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-24 lg:pb-32">
         <span className="text-[10px] uppercase tracking-[0.3em] text-amber-700/90 font-sans mb-6">
           Conditions générales
         </span>

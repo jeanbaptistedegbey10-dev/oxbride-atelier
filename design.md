@@ -28,13 +28,30 @@
 - Eyebrows : `text-[10px] uppercase tracking-[0.2em]` / `tracking-widest`, couleur `#9A7B5B`.
 
 ## Galerie produit (composant `ProductGallery`)
-- Image principale : `aspect-[3/4]` mobile, `aspect-[4/5]` desktop, hauteur max `600px`.
+- Image principale : ratio **carré** (`aspect-square`, `w-full max-w-[440px]`), **jamais paysage**, avec `object-cover object-top` (jamais `object-center`) afin que la tête et le haut de la silhouette ne soient jamais tranchés en haut du cadre. **Aucune `max-h-[...]`** qui laisserait un vide blanc en dessous.
+- Vignettes de galerie : ratio **carré** (`aspect-square`), `object-cover object-top` sur les visuels de tenues/portraits afin de préserver le haut de la tête et de la silhouette.
 - Colonne de miniatures à gauche (`lg:w-[90px]`), en **flex column** :
   - `ChevronUp` en haut → zone de défilement `flex-1 min-h-0 overflow-y-auto` → `ChevronDown` en bas.
   - Hauteur **synchronisée** à l'image principale via `ResizeObserver` (variable CSS `--thumb-height`).
-  - Défilement fluide (`behavior: 'smooth'`), scrollbar discrète (`.custom-scrollbar`).
-  - Mobile : miniatures en ligne horizontale défilable.
+- Flèches de navigation sur l'image principale : `w-8 h-8 rounded-full` centrées verticalement, icônes `h-4 w-4`.
+- Défilement fluide (`behavior: 'smooth'`), scrollbar discrète (`.custom-scrollbar`).
+- Mobile : miniatures en ligne horizontale défilable.
 - Navigation image : flèches gauche/droite + compteur `n / N`.
+
+## Espacement haut de la fiche produit
+- Le layout fournit un spacer `pt-8 md:pt-10 lg:pt-12` (réduit de `pt-12 md:pt-14 lg:pt-16`) sous `HeaderInternal` pour resserrer l'écart entre la barre fixe et le fil d'Ariane de la page produit. `ProductHero` conserve `py-6 md:py-8`. Aucun `pt-*`/`mt-*` supplémentaire ne doit être ajouté en tête de la page produit.
+- La galerie produit s'organise en 3 zones proportionnelles sur desktop (vignettes carrées + image principale `max-w-[440px] aspect-square` + informations produit), calibrée pour tenir au-dessus de la ligne de flottaison sans scroll. Gap galerie → image principale : `gap-4 lg:gap-6` ; gap entre miniatures : `gap-1` ; gap entre galerie et `ProductInfo` : `gap-6 lg:gap-6 gap-y-10` (réduit de `lg:gap-x-8` pour rapprocher les deux colonnes). Conteneur global : `max-w-6xl mx-auto` (au lieu de `max-w-7xl`).
+- **Section recommandations (`ProductRecommendations`)** : padding/marge inférieur `pb-16 md:pb-24 mb-12 md:mb-16` pour créer une respiration nette avant le `Footer`.
+- **Équilibrage colonne droite (`ProductInfo`)** : conteneur `min-w-0 w-full max-w-xl flex flex-col h-full justify-between gap-4` pour cadrer strictement le contenu sans débordement à droite et aligner la hauteur sur l'image principale de gauche ; titre `text-xl md:text-2xl` (serif) avec `leading-[1.28]` + `break-words`, prix `text-base`, bloc titre/prix en `space-y-1`, boutons `py-2.5 px-5` avec icônes `w-4 h-4`, bouton cœur en `shrink-0` — afin que la colonne d'informations s'harmonise en hauteur et en largeur avec le bloc image + galerie de gauche sur la première ligne. Aucun `overflow-x-auto` / `overflow-hidden` / `translate-*` ni panneau ou overlay coulissant : le contenu est rendu directement dans le flux de la colonne.
+- **Compacité déclinaisons (`VariantSelector`)** : pastilles COLOR / US SIZE `px-2 py-1 text-xs`, `gap-1.5` entre puces, `gap-2` entre groupes, racine `space-y-2` — la zone déclinaisons reste compacte pour ne pas allonger la colonne droite au-delà de l'image principale.
+
+## Fiche produit — Boutons & états actifs (remplacement du noir par le doré lumineux)
+
+- **Bouton principal** (`Ajouter au panier` / `Sur devis`) : fond `bg-[#B89768]`, bordure `border-[#C8B094]`, texte `text-white` ; hover `bg-[#9A7B5B] border-[#9A7B5B]`. Icônes `w-4 h-4`.
+- **Variante active** (`VariantSelector`) : fond `bg-[#B89768]`, bordure `border-[#C8B094]`, texte `text-white`.
+- **Pastilles de variante** (`VariantSelector`, COLOR / US SIZE) : `px-2 py-1 text-xs`, `gap-1.5` entre puces, `gap-2` entre groupes ; état actif `bg-[#B89768] border-[#C8B094] text-white`.
+- **Wishlist actif** : `border-[#C8B094] bg-[#F2ECE4] text-[#B89768]` ; wishlist inactif en survol : `border-[#C8B094] text-[#B89768]`. Icônes `w-4 h-4`.
+- Toutes les icônes SVG conservent leur taille fixe (`w-4 h-4` / `w-5 h-5`) et `aria-hidden="true"`.
 
 ## Page collection unifiée (`/collections` et `/collections/[handle]`)
 - Deux routes, un **rendu unique** `CollectionView` (serveur) :
@@ -53,7 +70,7 @@
 
 ## Footer global (`src/components/layout/Footer.tsx`)
 - **Fond** : `bg-[#EFEAE4]` (pierre) avec accents `#9A7B5B` (doré principal) et `#C8B094` (doré secondaire), texte `stone-900`.
-- **3 colonnes** : Identité + Newsletter | Collections | La Maison & Salons.
+- **4 colonnes** (`grid-cols-1 sm:grid-cols-2 lg:grid-cols-4`, `gap-8 lg:gap-10`) : Identité + Newsletter | Collections | La Maison | Salons & Coordonnées.
 - **Newsletter** : champ e-mail + bouton, message de confirmation local, simulation API (à remplacer par endpoint réel).
 - **Barre inférieure** : réseaux sociaux, mentions légales, copyright dynamique, retour en haut.
 - **Règle critique** : toutes les icônes SVG **DOIVENT** avoir une taille fixe (`w-4 h-4` / `w-5 w-5`). Jamais d'icône sans dimension explicite.
@@ -61,12 +78,16 @@
 ## Page « L'Atelier » (`/latelier`)
 - **Palette alternée** : sections en `bg-[#F9F8F6]` (champagne), `bg-[#F2ECE4]` (sable), `bg-[#FAF7F3]` (ivoire), piliers en `bg-[#2D2825]` (profond chaud, texte blanc).
 - **Sections** :
-  1. Hero : titre Serif, CTA double (Essayage / Savoir-Faire).
-  2. Histoire & Philosophie : dialogue Paris ↔ Bénin, fondatrice Amélie Degbey.
-  3. 4 Piliers : Croquis & Écoute, Toile & Coupe, Geste & Broderie, Assemblage & Finitions (grille 4 colonnes, fond `bg-[#2D2825]`).
-  4. Matières : Satin Duchesse, Dentelle Calais-Caudry, Broderie Zardozi, Coton Bio Bénin, Organza, Laine Froide Super 150's (cartes `bg-white/60`).
-  5. Deux Lieux : Salon Privé Paris (Vendôme) + Atelier Abomey-Calavi + CTA final.
-- **Icônes** : toutes dimensionnées (`w-4 h-4` / `w-5 h-5`), `aria-hidden="true"`.
+  1. Hero : titre Serif, CTA double (Essayage / Savoir-Faire), pas d'image de fond, ligne séparatrice dorée.
+  2. Histoire & Philosophie : 2 colonnes (texte + **image portrait fondatrice avec `object-cover object-top`**), dialogue Paris ↔ Bénin en 3 colonnes avec séparateur doré.
+  3. 4 Piliers du Savoir-Faire : grille `md:grid-cols-2 lg:grid-cols-4`, fond `bg-[#2D2825]`, cartes avec hover border doré.
+  4. Matières d'Exception : grille `md:grid-cols-2 lg:grid-cols-3`, cartes `bg-white/90`, tags avec bordure dorée.
+  5. Deux Lieux & CTA : grille `lg:grid-cols-2`, cartes avec **images** (`aspect-[4/3]`, `object-cover object-top`), CTA final.
+- **Enrichissements visuels** :
+  - Images dans toutes les sections (portrait fondatrice, images des deux lieux, visuels matières) avec `object-cover object-top` sur les portraits/tenues.
+  - Touches de couleur dorée/champagne (`#9A7B5B` / `#C8B094`) sur fonds clairs (`#F9F8F6` / `#F2ECE4`) : lignes séparatrices, badges, tags, bordures interactives.
+  - Animations Framer Motion discrètes : `fadeIn` sur le hero, `fadeUp` sur les sections, `staggerChildren` sur les grilles de cartes, `group-hover:scale-105` sur les images, transitions `duration-500 ease-out`.
+- **Icônes** : toutes dimensionnées (`w-4 h-4` / `w-5 h-5`), `aria-hidden="true"` systématique.
 
 ## Page « Sur-Mesure » (`/sur-mesure`)
 - **Palette alternée** : Hero en `bg-[#F9F8F6]` (champagne), 4 piliers en `bg-[#2D2825]` (profond chaud, texte blanc, accents `#C8B094`), matières en `bg-[#F2ECE4]` (sable), engagements en `bg-[#FAF7F3]` (ivoire, coches `#9A7B5B`), CTA final en `bg-[#F9F8F6]`.
@@ -142,6 +163,7 @@
   - **Non connecté** : onglets « Se connecter » / « Créer un compte », formulaires avec états de chargement (`Loader2`) et messages (succès/erreur).
   - **Connecté** : en-tête profil + mode (`Compte connecté à la boutique` | `Mode portfolio (données locales)`), consultation (grille `dl`/`dd`) ↔ édition (formulaire complet), déconnexion.
   - **Suppression du compte** : confirmation en deux étapes, feedback d'erreur si Shopify refuse (repli local).
+  - **Téléchargement des données** : bouton « Télécharger mes données » génère un fichier JSON (`oxb-donnees-client-YYYY-MM-DD.json`) contenant le profil (`oxb-account-v1`) et la session (`oxb-account-auth-v1`).
 - **Intégration Shopify** : `POST /api/account/register|login|logout|update|delete` (mutations Storefront API `customerCreate` / `customerAccessTokenCreate` / `customerUpdate` / `customerAccessTokenDelete` / `customerDelete`).
   - Repli local automatique : si la boutique est en mode démo / protégée / scope client absent → `mode: 'local'`, l'UI reste fonctionnelle.
   - Identifiants de démonstration persistés dans `oxb-account-demo-v1`.
@@ -157,10 +179,26 @@
 - **Icônes à droite** : Recherche, **Compte** (`<Link href="/compte">` + `User`), **Liste de souhaits** (bouton `openWishlist()` + `Heart`), **Panier** (bouton `openCart()` + `ShoppingBag`) — **sélecteur de devise retiré**.
 - **Espacement responsive ~1400px** : `gap-2 xl:gap-4`, `px-4 xl:px-8`, `shrink-0` sur chaque action — **zéro compression/superposition** à droite.
 - **Badges chiffrés** (panier & wishlist) : `absolute -top-1 -right-1`, `h-4 w-4 min-w-[1.25rem]`, `text-[9px]`, fond `bg-amber-500` — **nets, lisibles, ne masquent pas l'icône**.
-- **Arrière-plan au scroll** : transparent au Hero (`bg-transparent`, hover effects), **plein et opaque au scroll** (`bg-[#F9F8F6] border border-stone-200/80 shadow-lg`), textes/icônes en `text-[#2D2825]` pour contraste.
+- **Arrière-plan au scroll** : transparent au Hero (`bg-transparent`, hover effects), **plein et opaque au scroll** (`bg-[#F9F8F6] border border-stone-200/80 shadow-lg`), liens en **`text-stone-900`** (survol inclus) et icônes/boutons en `text-[#2D2825]` pour contraste parfait sur fond clair.
 - **Scroll behavior** : barre masquée au **scroll vers le bas** (`scrollY > lastScrollY && scrollY > 100`), réapparue instantanément au **scroll vers le haut** — `isHeaderVisible` state + Framer Motion `y`/`opacity` animation.
 - **Icônes** : toutes dimensionnées (`w-4 h-4` / `h-5 w-5` pour la croix mobile).
 - **Liens** : `/wishlist`, `/rendez-vous`, `/collections`, `/sur-mesure`, `/latelier`.
+
+## Header interne (pages autres que `/`) — `src/components/navigation/HeaderInternal.tsx`
+- Composant client dédié rendu sur toutes les pages sauf `/` (choix effectué dans `layout.tsx` via `usePathname()`).
+- **Fixe en permanence** : `fixed top-0 inset-x-0 z-40 relative`, pas de masquage au scroll, pas d'apparition conditionnelle du logo, pas d'écouteur de position de scroll qui le cacherait.
+- Aucun conteneur parent ne bloque `position: fixed`.
+- Fond opaque `bg-[#F9F8F6] border-b border-stone-200/80 shadow-sm`, toujours visible.
+- Même contenu que le Header principal : logo à gauche (toujours visible), navigation centrée (`Collections`, `L'Atelier`, `Rendez-vous`), icônes à droite (Recherche, Compte → `/compte`, Liste de souhaits, Panier) avec badges chiffrés (`-top-1 -right-1`, `h-4 w-4 min-w-[1.25rem]`, `text-[9px]`, `bg-amber-500`).
+- Couleurs : texte/icônes en `text-[#2D2825]/90`, boutons d'action en `bg-white/80 border border-stone-200/80 text-[#2D2825]/70 hover:bg-white hover:text-[#2D2825]`.
+- **Mega-menu identique à l'accueil (`Header.tsx`)** : panneau enfant de l'item `Collections` (`relative group`), positionné `absolute top-full left-1/2 -translate-x-1/2 mt-6 w-[90vw] max-w-5xl`, centré sous le lien "Collections", fond `bg-black/50 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl z-50`, 4 colonnes `grid grid-cols-4 gap-8`, titres `text-white`, liens `text-white/90 ... hover:text-white`. Aucun élément de la barre ni espacement parasite n'apparaît au-dessus ou en dessous du panneau.
+- Menu mobile overlay identique (fond `bg-black/90 backdrop-blur-xl`, liens sur fond blanc/10).
+- `layout.tsx` ajoute un `div` de `pt-12 md:pt-14 lg:pt-16` après `<HeaderInternal />` pour décaler le contenu sous la barre fixe (espace haut maîtrisé, proportionné à la hauteur du header interne, sans excès de vide au-dessus du fil d'Ariane ou du titre de page). **Les pages internes ne doivent pas ajouter de `pt-*`/`mt-*` en tête de leur première section : le spacer du layout fournit l'espace de respiration unique entre la barre fixe et le contenu.**
+- **Correspondance aux 12 collections** : le mega-menu (Header et HeaderInternal) liste exactement les 12 collections de l'accueil, organisées en 4 colonnes :
+  1. Robes de Mariée : Royale (`/collections/robes-de-mariee-royale`), Contemporaine (`/collections/robes-de-mariee-contemporaine`), Sirène (`/collections/robes-de-mariee-sirene`)
+  2. Tailoring & Homme : Smokings Exception (`/collections/smokings-exception`), Costumes Tailoring Moderne (`/collections/costumes-tailoring-moderne`), Garçons d'Honneur (`/collections/garcons-dhonneur`)
+  3. Ensembles Couple : Mixte (`/collections/ensembles-couple-mixte`), Prestige (`/collections/ensembles-couple-prestige`), Intemporel (`/collections/ensembles-couple-intemporel`)
+  4. Cérémonie & Joaillerie : Cortège Demoiselles d'Honneur (`/collections/cortege-demoiselles-dhonneur`), Alliances & Joaillerie (`/collections/alliances-joaillerie`), Couronnes & Diadèmes (`/collections/couronnes-diademes`)
 
 ## Hero (`src/components/hero/HeroCarousel.tsx`) — Logo & contrôles alignés
 - **Logo top-gauche** : `OXBRIDE ATELIER` + `PARIS · HAUTE COUTURE NUPTIALE` **toujours visible** en `top-4 sm:top-5 left-6 md:left-12` (police Cinzel, blanc, `text-shadow`) — **aligné horizontalement avec le bloc de texte/contrôles du bas** (`md:left-12`).

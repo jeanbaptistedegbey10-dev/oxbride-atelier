@@ -118,7 +118,7 @@ export default function CollectionFilters({
 
   return (
     <aside
-      className="lg:sticky lg:top-24 bg-[#F2ECE4]"
+      className="lg:sticky lg:top-24 bg-[#F2ECE4] max-h-[calc(100vh-6rem)] overflow-y-auto pr-2"
       aria-label="Filtres de collection"
     >
       <div className="border border-stone-200/80 rounded-2xl bg-white/90 backdrop-blur-sm">

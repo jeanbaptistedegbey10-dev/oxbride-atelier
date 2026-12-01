@@ -111,10 +111,10 @@ export default function Footer() {
   return (
     <footer className="bg-[#EFEAE4] text-stone-800 border-t border-stone-200" role="contentinfo">
       {/* ================================================================
-          Section principale — 3 colonnes
+          Section principale — 4 colonnes
           ================================================================ */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 lg:gap-16">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
           {/* ---------- Colonne 1 : Identité & Newsletter ---------- */}
           <div className="space-y-8">
             <div>
@@ -219,7 +219,7 @@ export default function Footer() {
             </ul>
           </nav>
 
-          {/* ---------- Colonne 3 : La Maison & Salons ---------- */}
+          {/* ---------- Colonne 3 : La Maison ---------- */}
           <div className="space-y-8">
             <nav aria-label="La Maison">
               <h2 className="font-serif text-lg font-medium text-stone-900 mb-5">
@@ -242,8 +242,10 @@ export default function Footer() {
                 ))}
               </ul>
             </nav>
+          </div>
 
-            {/* Salons / Coordonnées */}
+          {/* ---------- Colonne 4 : Salons & Coordonnées ---------- */}
+          <div className="space-y-8">
             <div className="border-t border-stone-200/60 pt-8">
               <h3 className="font-serif text-lg font-medium text-stone-900 mb-5">
                 Salons & Ateliers

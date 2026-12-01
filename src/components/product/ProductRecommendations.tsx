@@ -19,7 +19,7 @@ export default function ProductRecommendations({
   if (recommendations.length === 0) return null;
 
   return (
-    <section className="mt-16 lg:mt-24">
+    <section className="mt-16 lg:mt-24 pb-16 md:pb-24 mb-12 md:mb-16">
       <div className="text-center mb-12">
         <span className="block text-[10px] uppercase tracking-widest text-amber-700/90 font-sans font-medium mb-3">
           Poursuivre l’exploration

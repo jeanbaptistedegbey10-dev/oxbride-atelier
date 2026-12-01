@@ -81,7 +81,7 @@ export default function WishlistPage() {
           Hero — Liste de souhaits
           ================================================================ */}
       <section className="border-b border-stone-200/80 bg-[#F9F8F6]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24 lg:py-32 text-center">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 md:pb-24 lg:pb-32 text-center">
           <span className="inline-block text-[10px] uppercase tracking-[0.3em] text-[#9A7B5B] font-sans mb-6">
             Votre Sélection
           </span>

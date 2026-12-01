@@ -114,15 +114,15 @@ export default function ProductInfo({ product }: ProductInfoProps) {
   }, [canAdd, variant, addItem, product.handle, product.title, product.featuredImage, amount, currency, handleRequestQuote]);
 
   return (
-    <div className="space-y-8">
-      <div className="space-y-2">
+    <div className="min-w-0 w-full max-w-xl flex flex-col h-full justify-between gap-4">
+      <div className="space-y-1">
         <span className="block text-[10px] uppercase tracking-widest text-amber-700/90 font-sans font-medium">
           Pièce de l’Atelier
         </span>
-        <h1 className="font-serif text-2xl md:text-3xl text-stone-900 leading-[1] tracking-tight">
+        <h1 className="font-serif text-xl md:text-2xl text-stone-900 leading-[1.28] tracking-tight break-words">
           {product.title}
         </h1>
-        <p className="text-stone-700 text-lg tracking-wider">
+        <p className="text-stone-700 text-base tracking-wider">
           {formatPrice(amount, currency)}
         </p>
         {!canAdd && (
@@ -136,28 +136,28 @@ export default function ProductInfo({ product }: ProductInfoProps) {
         <VariantSelector variants={product.variants} onChange={setSelectedVariant} />
       )}
 
-      <div className="flex items-stretch gap-3">
+      <div className="flex items-stretch gap-1.5">
         <button
           type="button"
           onClick={handleAddToCart}
           aria-label={canAdd ? 'Ajouter au panier' : 'Demander un devis'}
           disabled={isSubmittingQuote}
-          className="flex-1 py-5 px-8 rounded-none border border-stone-900 bg-stone-900 text-white uppercase tracking-[0.2em] text-sm font-sans font-medium transition-all duration-300 hover:bg-stone-800 hover:border-stone-800 active:scale-[0.98] flex items-center justify-center gap-3 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex-1 py-2.5 px-5 rounded-none border border-[#C8B094] bg-[#B89768] text-white uppercase tracking-[0.2em] text-sm font-sans font-medium transition-all duration-300 hover:bg-[#9A7B5B] hover:border-[#9A7B5B] active:scale-[0.98] flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {added ? (
             <>
-              <Check className="h-5 w-5" />
+              <Check className="w-4 h-4" />
               <span>Ajouté au panier</span>
             </>
           ) : demande ? (
             <>
-              <Truck className="h-5 w-5" />
+              <Truck className="w-4 h-4" />
               <span>Demande de devis envoyée</span>
             </>
           ) : isSubmittingQuote ? (
             <>
               <svg
-                className="animate-spin h-5 w-5"
+                className="animate-spin w-4 h-4"
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
                 viewBox="0 0 24 24"
@@ -181,7 +181,7 @@ export default function ProductInfo({ product }: ProductInfoProps) {
             </>
           ) : (
             <>
-              <ShoppingBag className="h-5 w-5" />
+              <ShoppingBag className="w-4 h-4" />
               <span>{canAdd ? 'AJOUTER AU PANIER' : 'SUR DEVIS'}</span>
             </>
           )}
@@ -193,14 +193,14 @@ export default function ProductInfo({ product }: ProductInfoProps) {
           aria-label={wishlisted ? 'Retirer des favoris' : 'Ajouter aux favoris'}
           aria-pressed={wishlisted}
           className={[
-            'flex h-auto w-16 items-center justify-center rounded-none border transition-colors',
+            'flex h-auto w-16 shrink-0 items-center justify-center rounded-none border transition-colors',
             wishlisted
-              ? 'border-amber-700 bg-amber-50 text-amber-700'
-              : 'border-stone-300 bg-transparent text-stone-500 hover:border-stone-900 hover:text-stone-900',
+              ? 'border-[#C8B094] bg-[#F2ECE4] text-[#B89768]'
+              : 'border-stone-300 bg-transparent text-stone-500 hover:border-[#C8B094] hover:text-[#B89768]',
           ].join(' ')}
         >
           <Heart
-            className="h-5 w-5"
+            className="w-4 h-4"
             aria-hidden="true"
             fill={wishlisted ? 'currentColor' : 'none'}
           />

@@ -36,31 +36,32 @@ const DROPDOWN_COLUMNS: DropdownColumn[] = [
     title: 'Robes de Mariée',
     items: [
       { label: 'Collection I · Royale', href: '/collections/robes-de-mariee-royale' },
-      { label: 'Collection I · Sirène', href: '/collections/robes-de-mariee-sirene' },
       { label: 'Collection I · Contemporaine', href: '/collections/robes-de-mariee-contemporaine' },
+      { label: 'Collection I · Sirène', href: '/collections/robes-de-mariee-sirene' },
     ],
   },
   {
-    title: 'Tailoring Homme',
+    title: 'Tailoring & Homme',
     items: [
-      { label: 'Costumes sur-mesure', href: '/collections/tailoring-homme' },
-      { label: 'Smokings & Tuxedos', href: '/collections/smokings' },
-      { label: 'Accessoires Homme', href: '/collections/accessoires-homme' },
+      { label: 'Smokings Exception', href: '/collections/smokings-exception' },
+      { label: 'Costumes Tailoring Moderne', href: '/collections/costumes-tailoring-moderne' },
+      { label: 'Garçons d\'Honneur', href: '/collections/garcons-dhonneur' },
     ],
   },
   {
     title: 'Ensembles Couple',
     items: [
-      { label: 'Tenues coordonnées', href: '/collections/ensembles-couple' },
-      { label: 'Looks de cérémonie', href: '/collections/ceremonie' },
+      { label: 'Mixte', href: '/collections/ensembles-couple-mixte' },
+      { label: 'Prestige', href: '/collections/ensembles-couple-prestige' },
+      { label: 'Intemporel', href: '/collections/ensembles-couple-intemporel' },
     ],
   },
   {
-    title: 'Joaillerie & Accessoires',
+    title: 'Cérémonie & Joaillerie',
     items: [
-      { label: 'Alliances & Bagues', href: '/collections/joaillerie' },
-      { label: 'Voiles & Coiffes', href: '/collections/voiles' },
-      { label: 'Souliers', href: '/collections/souliers' },
+      { label: 'Cortège Demoiselles d\'Honneur', href: '/collections/cortege-demoiselles-dhonneur' },
+      { label: 'Alliances & Joaillerie', href: '/collections/alliances-joaillerie' },
+      { label: 'Couronnes & Diadèmes', href: '/collections/couronnes-diademes' },
     ],
   },
 ];
@@ -168,7 +169,7 @@ export default function Header() {
                   >
                     <Link
                       href={item.href}
-                      className={`${isScrolled ? 'text-[#2D2825]/90' : 'text-champagne-perle/90'} text-xs md:text-sm font-medium transition-colors ${isScrolled ? 'hover:text-[#2D2825]' : 'hover:text-amber-200/80'} whitespace-nowrap`}
+                      className={`${isScrolled ? 'text-stone-900' : 'text-white'} text-xs md:text-sm font-medium transition-colors ${isScrolled ? 'hover:text-stone-900' : 'hover:text-white'} whitespace-nowrap`}
                     >
                       {item.label}
                     </Link>
@@ -227,12 +228,12 @@ export default function Header() {
                     p-2 shrink-0 rounded-full transition-all duration-200
                     ${isScrolled
                       ? 'bg-white/80 border border-stone-200/80 text-[#2D2825]/70 hover:bg-white hover:text-[#2D2825]'
-                      : 'bg-white/5 border border-white/10 text-champagne-perle/70 hover:bg-white/10 hover:text-amber-200/80'
+                      : 'bg-white/5 border border-white/10 text-white hover:bg-white/10 hover:text-amber-200/80'
                     }
                   `}
                   aria-label="Recherche"
                 >
-                  <Search className="h-4 w-4" />
+                  <Search className="h-4 w-4" stroke="currentColor" />
                 </button>
 
                 {/* Compte client */}
@@ -242,12 +243,12 @@ export default function Header() {
                     p-2 shrink-0 rounded-full transition-all duration-200
                     ${isScrolled
                       ? 'bg-white/80 border border-stone-200/80 text-[#2D2825]/70 hover:bg-white hover:text-[#2D2825]'
-                      : 'bg-white/5 border border-white/10 text-champagne-perle/70 hover:bg-white/10 hover:text-amber-200/80'
+                      : 'bg-white/5 border border-white/10 text-white hover:bg-white/10 hover:text-amber-200/80'
                     }
                   `}
                   aria-label="Mon compte"
                 >
-                  <User className="h-4 w-4" />
+                  <User className="h-4 w-4" stroke="currentColor" />
                 </Link>
 
                 {/* Liste de souhaits */}
@@ -257,12 +258,12 @@ export default function Header() {
                     relative p-2 shrink-0 rounded-full transition-all duration-200
                     ${isScrolled
                       ? 'bg-white/80 border border-stone-200/80 text-[#2D2825]/70 hover:bg-white hover:text-[#2D2825]'
-                      : 'bg-white/5 border border-white/10 text-champagne-perle/70 hover:bg-white/10 hover:text-amber-200/80'
+                      : 'bg-white/5 border border-white/10 text-white hover:bg-white/10 hover:text-amber-200/80'
                     }
                   `}
                   aria-label="Liste de souhaits"
                 >
-                  <Heart className="h-4 w-4" />
+                  <Heart className="h-4 w-4" stroke="currentColor" />
                   {wishlistCount > 0 && (
                     <span className="
                       absolute -top-1 -right-1 h-4 w-4 min-w-[1.25rem] rounded-full bg-amber-500
@@ -280,12 +281,12 @@ export default function Header() {
                     relative p-2 shrink-0 rounded-full transition-all duration-200
                     ${isScrolled
                       ? 'bg-white/80 border border-stone-200/80 text-[#2D2825]/70 hover:bg-white hover:text-[#2D2825]'
-                      : 'bg-white/5 border border-white/10 text-champagne-perle/70 hover:bg-white/10 hover:text-amber-200/80'
+                      : 'bg-white/5 border border-white/10 text-white hover:bg-white/10 hover:text-amber-200/80'
                     }
                   `}
                   aria-label="Panier"
                 >
-                  <ShoppingBag className="h-4 w-4" />
+                  <ShoppingBag className="h-4 w-4" stroke="currentColor" />
                   {cartCount > 0 && (
                     <span className="
                       absolute -top-1 -right-1 h-4 w-4 min-w-[1.25rem] rounded-full bg-amber-500

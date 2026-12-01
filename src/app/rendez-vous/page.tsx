@@ -325,7 +325,7 @@ export default function RendezVousPage() {
           Hero — Rendez-vous (Champagne)
           ================================================================ */}
       <section className="relative overflow-hidden border-b border-stone-200/80 bg-[#F9F8F6]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 md:py-32 lg:py-40 text-center">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24 md:pb-32 lg:pb-40 text-center">
           <span className="inline-block text-[10px] uppercase tracking-[0.3em] text-[#9A7B5B] font-sans mb-6">
             Salons Privés
           </span>

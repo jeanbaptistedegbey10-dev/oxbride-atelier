@@ -123,6 +123,8 @@ interface AccountContextValue {
   updateProfile: (updates: Partial<AccountProfile>) => Promise<AccountResult>;
   /** Supprime le compte (Shopify si possible, sinon local). */
   deleteAccount: () => Promise<AccountResult>;
+  /** Télécharge les données du client (profil + session) sous forme de fichier JSON. */
+  downloadData: () => void;
   /** Réinitialise le profil local (sans toucher à la session). */
   resetProfile: () => void;
 }
@@ -635,6 +637,21 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
     return { success: true, mode: session?.mode ?? 'local', message: 'Compte supprimé (local).' };
   }, [profile.email, session]);
 
+  const downloadData = useCallback(() => {
+    const blob = new Blob(
+      [JSON.stringify({ profile, session }, null, 2)],
+      { type: 'application/json;charset=utf-8' }
+    );
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `oxb-donnees-client-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }, [profile, session]);
+
   const resetProfile = useCallback(() => {
     setProfile(DEFAULT_PROFILE);
   }, []);
@@ -661,6 +678,7 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
       logout,
       updateProfile,
       deleteAccount,
+      downloadData,
       resetProfile,
     }),
     [
@@ -674,6 +692,7 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
       logout,
       updateProfile,
       deleteAccount,
+      downloadData,
       resetProfile,
     ]
   );

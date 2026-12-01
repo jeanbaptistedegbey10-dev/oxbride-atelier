@@ -13,7 +13,11 @@
  * - Typo Serif, icônes `w-4 h-4` / `w-5 h-5`
  */
 
+'use client';
+
 import Link from 'next/link';
+import Image from 'next/image';
+import { motion } from 'framer-motion';
 import { ArrowRight, MapPin, Sparkles } from 'lucide-react';
 
 /* ------------------------------------------------------------------ */
@@ -141,6 +145,28 @@ const lieux = [
 ];
 
 /* ------------------------------------------------------------------ */
+/*  Variantes d'animation Framer Motion                               */
+/* ------------------------------------------------------------------ */
+
+const fadeUp = {
+  initial: { opacity: 0, y: 20 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.6, ease: 'easeOut' as const },
+};
+
+const fadeIn = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1 },
+  transition: { duration: 0.5, ease: 'easeOut' as const },
+};
+
+const staggerChildren = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1 },
+  transition: { duration: 0.5, staggerChildren: 0.1, delayChildren: 0.1, ease: 'easeOut' as const },
+};
+
+/* ------------------------------------------------------------------ */
 /*  Composant                                                          */
 /* ------------------------------------------------------------------ */
 
@@ -151,13 +177,17 @@ export default function LatelierPage() {
           Hero — L'Atelier (Champagne)
           ================================================================ */}
       <section className="relative overflow-hidden border-b border-stone-200/80 bg-[#F9F8F6]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 md:py-32 lg:py-40 text-center">
+        <motion.div
+          {...fadeIn}
+          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24 md:pb-32 lg:pb-40 text-center"
+        >
           <span className="inline-block text-[10px] uppercase tracking-[0.3em] text-[#9A7B5B] font-sans mb-6">
             Notre Maison
           </span>
           <h1 className="font-serif text-5xl md:text-7xl lg:text-8xl font-bold leading-[1] tracking-tight text-stone-900 mb-8">
             L'Atelier
           </h1>
+          <div className="w-full h-px bg-[#C8B094]/30 mx-auto mb-10 max-w-xs"></div>
           <p className="text-lg md:text-xl text-stone-600 leading-relaxed max-w-3xl mx-auto mb-12">
             Là où le fil rencontre l'intention. Chaque création naît dans le
             silence de nos ateliers, entre Paris et Abomey-Calavi, portée par
@@ -178,14 +208,17 @@ export default function LatelierPage() {
               Découvrir le savoir-faire
             </Link>
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* ================================================================
           Histoire & Philosophie (Champagne)
           ================================================================ */}
       <section id="histoire" className="py-20 lg:py-32 bg-[#F9F8F6]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div
+          {...fadeUp}
+          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+        >
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
             <div>
               <span className="block text-[10px] uppercase tracking-[0.3em] text-[#9A7B5B] font-sans mb-4">
@@ -220,10 +253,19 @@ export default function LatelierPage() {
               </div>
             </div>
 
-            <div className="relative aspect-[4/5] rounded-3xl overflow-hidden border border-stone-200/80 bg-[#FAF7F3]">
-              <div className="absolute inset-0 flex items-center justify-center">
-                <span className="font-serif text-6xl text-stone-300/60 select-none" aria-hidden="true">
-                  AD
+            <div className="relative aspect-[4/5] rounded-3xl overflow-hidden border border-stone-200/80 bg-[#FAF7F3] group">
+              <Image
+                src="/assets/images/robe_mariee_royale_1793011669185.jpg"
+                alt="Portrait Amélie Degbey - Fondatrice OXBride Atelier"
+                width={600}
+                height={750}
+                className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500 ease-out"
+                priority
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#2D2825]/10 to-transparent" />
+              <div className="absolute bottom-6 left-6 right-6">
+                <span className="inline-block px-3 py-1 rounded-full bg-[#9A7B5B]/10 text-[#9A7B5B] text-[10px] font-sans uppercase tracking-[0.2em]">
+                  Fondatrice · Paris
                 </span>
               </div>
             </div>
@@ -245,8 +287,8 @@ export default function LatelierPage() {
             </div>
 
             <div className="flex items-center justify-center">
-              <div className="relative w-16 h-px bg-stone-200/60">
-                <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full border border-stone-300 bg-[#F9F8F6]" />
+              <div className="relative w-16 h-px bg-[#C8B094]/40">
+                <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full border border-[#C8B094] bg-[#F9F8F6]" />
               </div>
             </div>
 
@@ -263,7 +305,7 @@ export default function LatelierPage() {
               </p>
             </div>
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* ================================================================
@@ -273,7 +315,10 @@ export default function LatelierPage() {
         id="piliers"
         className="bg-[#2D2825] text-stone-100 py-20 lg:py-32"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div
+          {...fadeUp}
+          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+        >
           <div className="text-center max-w-3xl mx-auto mb-16 lg:mb-24">
             <span className="inline-block text-[10px] uppercase tracking-[0.3em] text-[#C8B094]/80 font-sans mb-4">
               Savoir-Faire
@@ -314,14 +359,17 @@ export default function LatelierPage() {
               </article>
             ))}
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* ================================================================
           Matières d'Exception (Sable chaud)
           ================================================================ */}
       <section id="matieres" className="py-20 lg:py-32 bg-[#F2ECE4]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div
+          {...fadeUp}
+          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+        >
           <div className="text-center max-w-3xl mx-auto mb-16 lg:mb-24">
             <span className="inline-block text-[10px] uppercase tracking-[0.3em] text-[#9A7B5B] font-sans mb-4">
               Matières
@@ -335,11 +383,14 @@ export default function LatelierPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+          <motion.div
+            {...staggerChildren}
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8"
+          >
             {matieres.map((matiere) => (
               <article
                 key={matiere.name}
-                className="group relative rounded-2xl border border-stone-200/80 bg-white/90 p-8 hover:border-[#C8B094]/50 hover:shadow-[0_20px_40px_rgba(0,0,0,0.06)] transition-all duration-500"
+                className="group relative rounded-2xl border border-stone-200/80 bg-white/90 p-8 hover:border-[#9A7B5B]/50 hover:shadow-[0_20px_40px_rgba(0,0,0,0.08)] transition-all duration-500"
               >
                 <div className="flex items-start justify-between gap-4 mb-4">
                   <div>
@@ -350,7 +401,7 @@ export default function LatelierPage() {
                       {matiere.origin}
                     </p>
                   </div>
-                  <span className="shrink-0 text-[10px] uppercase tracking-[0.1em] font-sans px-2 py-1 rounded-full bg-stone-100 text-stone-600 group-hover:bg-[#9A7B5B]/10 group-hover:text-[#9A7B5B] transition-colors">
+                  <span className="shrink-0 text-[10px] uppercase tracking-[0.1em] font-sans px-2 py-1 rounded-full border border-[#C8B094]/30 text-[#9A7B5B]/70 group-hover:border-[#9A7B5B] group-hover:text-[#9A7B5B] group-hover:bg-[#9A7B5B]/10 transition-colors">
                     {matiere.tag}
                   </span>
                 </div>
@@ -359,15 +410,18 @@ export default function LatelierPage() {
                 </p>
               </article>
             ))}
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       </section>
 
       {/* ================================================================
           Les Deux Lieux & Appel à l'Action (Ivoire)
           ================================================================ */}
       <section className="bg-[#FAF7F3] py-20 lg:py-32">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div
+          {...fadeUp}
+          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+        >
           <div className="text-center max-w-3xl mx-auto mb-16 lg:mb-24">
             <span className="inline-block text-[10px] uppercase tracking-[0.3em] text-[#9A7B5B] font-sans mb-4">
               Nos Lieux
@@ -377,15 +431,32 @@ export default function LatelierPage() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+          <motion.div
+            {...staggerChildren}
+            className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12"
+          >
             {lieux.map((lieu) => (
               <article
                 key={lieu.city}
-                className="relative rounded-3xl overflow-hidden border border-stone-200/80 bg-white/90 p-8 lg:p-10"
+                className="relative rounded-3xl overflow-hidden border border-stone-200/80 bg-white/90 p-8 lg:p-10 group hover:shadow-[0_20px_40px_rgba(0,0,0,0.06)] transition-all duration-500"
               >
                 <div className="flex items-center gap-2 mb-4">
                   <MapPin className="w-4 h-4 shrink-0 text-[#9A7B5B]" aria-hidden="true" />
                   <span className="text-[10px] uppercase tracking-[0.2em] text-[#9A7B5B] font-sans">
+                    {lieu.city}
+                  </span>
+                </div>
+                <div className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-stone-200/60 bg-[#F2ECE4] mb-6 group-hover:scale-105 transition-transform duration-500">
+                  <Image
+                    src={lieu.city === 'Paris' ? '/assets/images/robe_mariee_royale_1793011669185.jpg' : '/assets/images/costume_homme_smoking_1793011671129.jpg'}
+                    alt={`Atelier ${lieu.city}`}
+                    width={400}
+                    height={300}
+                    className="w-full h-full object-cover object-top"
+                    priority={lieu.city === 'Paris'}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#2D2825]/20 to-transparent" />
+                  <span className="absolute bottom-3 left-3 text-[10px] uppercase tracking-[0.15em] font-sans text-white font-semibold bg-black/40 px-2 py-1 rounded">
                     {lieu.city}
                   </span>
                 </div>
@@ -410,7 +481,7 @@ export default function LatelierPage() {
                 </Link>
               </article>
             ))}
-          </div>
+          </motion.div>
 
           {/* CTA Final */}
           <div className="mt-16 lg:mt-24 text-center">
@@ -438,7 +509,7 @@ export default function LatelierPage() {
               </Link>
             </div>
           </div>
-        </div>
+        </motion.div>
       </section>
     </main>
   );

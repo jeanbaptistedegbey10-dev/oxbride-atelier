@@ -31,6 +31,7 @@ import {
   Trash2,
   Lock,
   Loader2,
+  Download,
 } from 'lucide-react';
 import { useAccount, type AccountProfile } from '@/components/account/AccountProvider';
 import { useWishlist } from '@/components/wishlist/WishlistProvider';
@@ -63,6 +64,7 @@ export default function ComptePage() {
     logout,
     updateProfile,
     deleteAccount,
+    downloadData,
   } = useAccount();
   const { count: wishlistCount } = useWishlist();
 
@@ -215,7 +217,7 @@ export default function ComptePage() {
           Hero — Espace Compte
           ================================================================ */}
       <section className="border-b border-stone-200/80 bg-[#F9F8F6]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24 lg:py-32 text-center">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 md:pb-24 lg:pb-32 text-center">
           <span className="inline-block text-[10px] uppercase tracking-[0.3em] text-[#9A7B5B] font-sans mb-6">
             Mon Espace
           </span>
@@ -517,6 +519,14 @@ export default function ComptePage() {
                         >
                           <LogOut className="w-4 h-4" aria-hidden="true" />
                           Déconnexion
+                        </button>
+                        <button
+                          type="button"
+                          onClick={downloadData}
+                          className="inline-flex items-center gap-2 rounded-none border border-stone-300 bg-transparent py-2.5 px-5 text-sm font-sans uppercase tracking-[0.1em] text-stone-500 hover:border-stone-900 hover:text-stone-900 hover:bg-[#F2ECE4] transition-colors"
+                        >
+                          <Download className="w-4 h-4" aria-hidden="true" />
+                          Télécharger mes données
                         </button>
                       </>
                     ) : (
