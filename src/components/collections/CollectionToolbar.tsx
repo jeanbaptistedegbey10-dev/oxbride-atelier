@@ -7,7 +7,7 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Search, X } from 'lucide-react';
 
 interface CollectionToolbarProps {
@@ -27,10 +27,17 @@ export default function CollectionToolbar({
   const router = useRouter();
   const searchParams = useSearchParams();
   const [query, setQuery] = useState(initialQuery);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setQuery(initialQuery);
   }, [initialQuery]);
+
+  useEffect(() => {
+    if (searchParams.get('focusSearch') === '1') {
+      inputRef.current?.focus();
+    }
+  }, [searchParams]);
 
   const pushQuery = useCallback(
     (value: string) => {
@@ -71,6 +78,7 @@ export default function CollectionToolbar({
         <div className="relative">
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
           <input
+            ref={inputRef}
             id="collection-search"
             type="text"
             value={query}

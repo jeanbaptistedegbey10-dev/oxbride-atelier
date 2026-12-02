@@ -2,11 +2,12 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, ShoppingBag, Menu, X, User, Heart } from 'lucide-react';
+import { Search, ShoppingBag, Menu, X, User, Heart, ChevronDown, Globe } from 'lucide-react';
 import Link from 'next/link';
 import { Cinzel } from 'next/font/google';
 import { useCart } from '@/components/cart/CartProvider';
 import { useWishlist } from '@/components/wishlist/WishlistProvider';
+import { useLanguage } from '@/hooks/useLanguage';
 
 const cinzel = Cinzel({
   variable: '--font-cinzel',
@@ -26,42 +27,42 @@ interface DropdownColumn {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { href: '/collections', label: 'Collections', hasDropdown: true },
-  { href: '/latelier', label: "L'Atelier" },
-  { href: '/rendez-vous', label: 'Rendez-vous' },
+  { href: '/collections', label: 'nav_collections', hasDropdown: true },
+  { href: '/latelier', label: 'nav_latier' },
+  { href: '/rendez-vous', label: 'nav_rendez_vous' },
 ];
 
 const DROPDOWN_COLUMNS: DropdownColumn[] = [
   {
-    title: 'Robes de Mariée',
+    title: 'mega_mariee',
     items: [
-      { label: 'Collection I · Royale', href: '/collections/robes-de-mariee-royale' },
-      { label: 'Collection I · Contemporaine', href: '/collections/robes-de-mariee-contemporaine' },
-      { label: 'Collection I · Sirène', href: '/collections/robes-de-mariee-sirene' },
+      { label: 'mega_royale', href: '/collections/robes-de-mariee-royale' },
+      { label: 'mega_contemporaine', href: '/collections/robes-de-mariee-contemporaine' },
+      { label: 'mega_sirene', href: '/collections/robes-de-mariee-sirene' },
     ],
   },
   {
-    title: 'Tailoring & Homme',
+    title: 'mega_tailoring',
     items: [
-      { label: 'Smokings Exception', href: '/collections/smokings-exception' },
-      { label: 'Costumes Tailoring Moderne', href: '/collections/costumes-tailoring-moderne' },
-      { label: 'Garçons d\'Honneur', href: '/collections/garcons-dhonneur' },
+      { label: 'mega_smokings', href: '/collections/smokings-exception' },
+      { label: 'mega_costumes', href: '/collections/costumes-tailoring-moderne' },
+      { label: 'mega_garcons', href: '/collections/garcons-dhonneur' },
     ],
   },
   {
-    title: 'Ensembles Couple',
+    title: 'mega_couple',
     items: [
-      { label: 'Mixte', href: '/collections/ensembles-couple-mixte' },
-      { label: 'Prestige', href: '/collections/ensembles-couple-prestige' },
-      { label: 'Intemporel', href: '/collections/ensembles-couple-intemporel' },
+      { label: 'mega_mixte', href: '/collections/ensembles-couple-mixte' },
+      { label: 'mega_prestige', href: '/collections/ensembles-couple-prestige' },
+      { label: 'mega_intemporel', href: '/collections/ensembles-couple-intemporel' },
     ],
   },
   {
-    title: 'Cérémonie & Joaillerie',
+    title: 'mega_ceremonie',
     items: [
-      { label: 'Cortège Demoiselles d\'Honneur', href: '/collections/cortege-demoiselles-dhonneur' },
-      { label: 'Alliances & Joaillerie', href: '/collections/alliances-joaillerie' },
-      { label: 'Couronnes & Diadèmes', href: '/collections/couronnes-diademes' },
+      { label: 'mega_corteege', href: '/collections/cortege-demoiselles-dhonneur' },
+      { label: 'mega_alliances', href: '/collections/alliances-joaillerie' },
+      { label: 'mega_couronnes', href: '/collections/couronnes-diademes' },
     ],
   },
 ];
@@ -69,7 +70,9 @@ const DROPDOWN_COLUMNS: DropdownColumn[] = [
 export default function HeaderInternal() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isCollectionsOpen, setIsCollectionsOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
 
+  const { lang, setLang, t } = useLanguage();
   const { count: cartCount, openDrawer: openCart } = useCart();
   const { count: wishlistCount, openDrawer: openWishlist } = useWishlist();
 
@@ -96,7 +99,7 @@ export default function HeaderInternal() {
       {/* DESKTOP HEADER INTERNAL — fixe en permanence, fond opaque */}
       <nav
         className="
-          fixed top-0 inset-x-0 z-40 relative
+          fixed top-0 inset-x-0 z-50
           bg-[#F9F8F6] border-b border-stone-200/80 shadow-sm
           px-4 sm:px-6 xl:px-8 py-3 md:flex
         "
@@ -107,14 +110,14 @@ export default function HeaderInternal() {
           <Link
             href="/"
             className="flex items-center gap-2 shrink-0 mr-8 md:mr-12"
-            aria-label="Accueil OXBride Atelier"
+            aria-label={t('header_aria_accueil')}
           >
             <div className="flex flex-col">
               <span className="text-xs sm:text-sm font-cinzel font-semibold tracking-[0.25em] text-[#2D2825] uppercase">
-                OXBRIDE ATELIER
+                {t('header_logo')}
               </span>
               <span className="text-[9px] tracking-[0.22em] text-[#2D2825]/60 uppercase hidden sm:block">
-                PARIS · HAUTE COUTURE NUPTIALE
+                {t('header_sous_titre')}
               </span>
             </div>
           </Link>
@@ -135,7 +138,7 @@ export default function HeaderInternal() {
                   href={item.href}
                   className="text-[#2D2825]/90 text-xs md:text-sm font-medium transition-colors hover:text-[#2D2825] whitespace-nowrap"
                 >
-                  {item.label}
+                  {t(item.label)}
                 </Link>
 
                 {item.hasDropdown && (
@@ -159,7 +162,7 @@ export default function HeaderInternal() {
                           {DROPDOWN_COLUMNS.map((column) => (
                             <div key={column.title}>
                               <h3 className={`${cinzel.variable} font-cinzel text-white text-sm tracking-widest mb-4 font-medium uppercase`}>
-                                {column.title}
+                                {t(column.title)}
                               </h3>
                               <ul className="space-y-2">
                                 {column.items.map((subItem) => (
@@ -168,7 +171,7 @@ export default function HeaderInternal() {
                                       href={subItem.href}
                                       className="text-white/90 text-sm whitespace-nowrap hover:text-white hover:translate-x-1 transition-all duration-200"
                                     >
-                                      {subItem.label}
+                                      {t(subItem.label)}
                                     </Link>
                                   </li>
                                 ))}
@@ -187,14 +190,15 @@ export default function HeaderInternal() {
           {/* Right Actions */}
           <div className="absolute inset-y-0 right-0 pr-4 sm:pr-6 xl:pr-8 flex items-center gap-2 xl:gap-4 shrink-0">
             {/* Search */}
-            <button
+            <Link
+              href="/collections?focusSearch=1"
               className="
                 p-2 shrink-0 rounded-full bg-white/80 border border-stone-200/80 text-[#2D2825]/70 hover:bg-white hover:text-[#2D2825] transition-all duration-200
               "
-              aria-label="Recherche"
+              aria-label={t('header_search')}
             >
               <Search className="h-4 w-4" stroke="currentColor" />
-            </button>
+            </Link>
 
             {/* Compte client */}
             <Link
@@ -202,7 +206,7 @@ export default function HeaderInternal() {
               className="
                 p-2 shrink-0 rounded-full bg-white/80 border border-stone-200/80 text-[#2D2825]/70 hover:bg-white hover:text-[#2D2825] transition-all duration-200
               "
-              aria-label="Mon compte"
+              aria-label={t('header_compte')}
             >
               <User className="h-4 w-4" stroke="currentColor" />
             </Link>
@@ -213,7 +217,7 @@ export default function HeaderInternal() {
               className="
                 relative p-2 shrink-0 rounded-full bg-white/80 border border-stone-200/80 text-[#2D2825]/70 hover:bg-white hover:text-[#2D2825] transition-all duration-200
               "
-              aria-label="Liste de souhaits"
+              aria-label={t('header_wishlist')}
             >
               <Heart className="h-4 w-4" stroke="currentColor" />
               {wishlistCount > 0 && (
@@ -226,13 +230,49 @@ export default function HeaderInternal() {
               )}
             </button>
 
+            {/* Langue */}
+            <div className="relative inline-block">
+              <button
+                type="button"
+                onClick={() => setLangOpen((p) => !p)}
+                aria-label={t('language_selector')}
+                aria-expanded={langOpen}
+                className="p-2 shrink-0 rounded-full bg-white/80 border border-stone-200/80 text-[#2D2825]/70 hover:bg-white hover:text-[#2D2825] transition-all duration-200"
+              >
+                <Globe className="w-4 h-4" stroke="currentColor" />
+                <ChevronDown className="w-3 h-3 ml-1 transition-transform duration-200" style={langOpen ? { transform: 'rotate(180deg)' } : {}} />
+              </button>
+              {langOpen && (
+                <div className="absolute top-full left-0 mt-2 w-20 rounded-xl border border-stone-200/80 bg-[#F9F8F6] shadow-lg z-50">
+                  {['fr', 'de', 'en'].map((l) => (
+                    <button
+                      key={l}
+                      type="button"
+                      onClick={() => { setLang(l as 'fr' | 'de' | 'en'); setLangOpen(false); }}
+                      aria-label={`Langue ${l.toUpperCase()}`}
+                      className={`flex w-full items-center gap-2 px-3 py-2 text-xs transition-colors ${
+                        lang === l
+                          ? 'bg-[#F2ECE4] text-[#9A7B5B] font-medium'
+                          : 'text-stone-600 hover:bg-[#F2ECE4]/50'
+                      }`}
+                    >
+                      <span>{l.toUpperCase()}</span>
+                      {lang === l && (
+                        <span className="ml-auto text-[10px] text-[#9A7B5B]">✓</span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
             {/* Cart */}
             <button
               onClick={openCart}
               className="
                 relative p-2 shrink-0 rounded-full bg-white/80 border border-stone-200/80 text-[#2D2825]/70 hover:bg-white hover:text-[#2D2825] transition-all duration-200
               "
-              aria-label="Panier"
+              aria-label={t('header_cart')}
             >
               <ShoppingBag className="h-4 w-4" stroke="currentColor" />
               {cartCount > 0 && (
@@ -261,14 +301,14 @@ export default function HeaderInternal() {
           <Link
             href="/"
             className="flex items-center gap-2 shrink-0"
-            aria-label="Accueil OXBride Atelier"
+            aria-label={t('header_aria_accueil')}
           >
             <div className="flex flex-col">
               <span className="text-xs font-cinzel font-semibold tracking-[0.25em] text-[#2D2825] uppercase">
-                OXBRIDE ATELIER
+                {t('header_logo')}
               </span>
               <span className="text-[8px] tracking-[0.22em] text-[#2D2825]/60 uppercase">
-                PARIS · HAUTE COUTURE NUPTIALE
+                {t('header_sous_titre')}
               </span>
             </div>
           </Link>
@@ -280,7 +320,7 @@ export default function HeaderInternal() {
                 hover:bg-[#2D2825]/20 hover:text-amber-600
                 transition-all duration-200
               "
-              aria-label="Ouvrir le menu"
+              aria-label={t('header_mobile_menu')}
             >
               <Menu className="h-4 w-4" stroke="currentColor" />
             </button>
@@ -319,7 +359,7 @@ export default function HeaderInternal() {
                     hover:bg-white/20 hover:text-amber-600
                     transition-all duration-200
                   "
-                  aria-label="Fermer le menu"
+                  aria-label={t('header_mobile_close')}
                 >
                   <X className="h-5 w-5" stroke="currentColor" />
                 </button>
@@ -338,7 +378,7 @@ export default function HeaderInternal() {
                         hover:text-[#2D2825] transition-colors duration-200
                       "
                     >
-                      {item.label}
+                      {t(item.label)}
                     </Link>
                   </div>
                 ))}
@@ -346,10 +386,10 @@ export default function HeaderInternal() {
 
               <div className="mt-auto pt-8 flex flex-col gap-4">
                 <button className="w-full py-3 rounded-xl bg-white/10 border border-stone-200/80 text-[#2D2825] hover:bg-[#2D2825]/20 hover:text-amber-600 transition-all duration-200">
-                  Accéder à la Collection
+                  {t('mobile_btn_collection')}
                 </button>
                 <button className="w-full py-3 rounded-xl bg-sable-or-rose text-black font-medium hover:bg-sable-or-rose/90 transition-all duration-200">
-                  Réserver un Essayage
+                  {t('mobile_btn_essayage')}
                 </button>
               </div>
             </motion.div>

@@ -15,6 +15,7 @@ import { motion } from 'framer-motion';
 import React from 'react';
 import { getEditorialManifesto } from '@/lib/shopify/queries';
 import type { EditorialManifestoData } from '@/types/shopify';
+import { useLanguage } from '@/hooks/useLanguage';
 
 /** Données statiques de repli — la page ne doit jamais être cassée. */
 const EDITORIAL_FALLBACK: EditorialManifestoData = {
@@ -35,14 +36,25 @@ interface EditorialManifestoProps {
 }
 
 export default function EditorialManifesto({ className }: EditorialManifestoProps) {
+  const { t } = useLanguage();
   const [data, setData] = React.useState<EditorialManifestoData | null>(null);
   const [isLoaded, setIsLoaded] = React.useState(false);
+
+  const fallback: EditorialManifestoData = {
+    sousTitre: t('edito_sub'),
+    titre: t('edito_title'),
+    citation: t('edito_citation'),
+    signature: t('edito_signature'),
+    visuelUrl:
+      'https://images.unsplash.com/photo-1580388739837-d22902a6a19e?w=1200&q=80&fm=jpg',
+    visuelAlt: t('edito_alt'),
+  };
 
   React.useEffect(() => {
     let mounted = true;
     getEditorialManifesto({ cache: 'no-store' }).then((result) => {
       if (mounted) {
-        const finalData = result ?? EDITORIAL_FALLBACK;
+        const finalData = result ?? fallback;
         if (process.env.NODE_ENV === 'development') {
           console.log('[EditorialManifesto] Données affichées :', {
             source: result ? 'Shopify' : 'FALLBACK statique',
@@ -60,7 +72,7 @@ export default function EditorialManifesto({ className }: EditorialManifestoProp
     };
   }, []);
 
-  const content = data ?? EDITORIAL_FALLBACK;
+  const content = data ?? fallback;
 
   const animate = {
     initial: { opacity: 0, y: 24 },
@@ -107,7 +119,7 @@ export default function EditorialManifesto({ className }: EditorialManifestoProp
             <motion.div {...animate} transition={{ ...animate.transition, delay: 0.45 }}>
               <div className="mt-8 inline-block border-t border-amber-600/20 pt-2">
                 <span className="block text-[11px] lg:text-xs uppercase tracking-widest text-amber-700/90 font-cinzel font-medium">
-                  Atelier Privé · Place Vendôme
+                  {t('edito_atelier')}
                 </span>
               </div>
             </motion.div>

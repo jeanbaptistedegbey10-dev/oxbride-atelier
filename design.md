@@ -72,8 +72,20 @@
 - **Fond** : `bg-[#EFEAE4]` (pierre) avec accents `#9A7B5B` (doré principal) et `#C8B094` (doré secondaire), texte `stone-900`.
 - **4 colonnes** (`grid-cols-1 sm:grid-cols-2 lg:grid-cols-4`, `gap-8 lg:gap-10`) : Identité + Newsletter | Collections | La Maison | Salons & Coordonnées.
 - **Newsletter** : champ e-mail + bouton, message de confirmation local, simulation API (à remplacer par endpoint réel).
-- **Barre inférieure** : réseaux sociaux, mentions légales, copyright dynamique, retour en haut.
+- **Barre inférieure** : réseaux sociaux (rendus effectivement), mentions légales, copyright dynamique, sélecteur de langue, retour en haut.
 - **Règle critique** : toutes les icônes SVG **DOIVENT** avoir une taille fixe (`w-4 h-4` / `w-5 w-5`). Jamais d'icône sans dimension explicite.
+- **Réseaux sociaux** : icônes Instagram, Facebook, Pinterest et Site web **effectivement rendues** en bas à droite du Footer, à côté du sélecteur de langue et du bouton retour en haut, avec `target="_blank" rel="noopener noreferrer"`, dimension `w-4 h-4`, palette claire (`border-stone-300/50`, `text-stone-500`, `hover:border-[#9A7B5B] hover:text-[#9A7B5B]`).
+- **Drapeaux de langue** : FR (3 bandes verticales bleu/blanc/rouge), DE (3 bandes horizontales noir/rouge/or), EN (Union Jack correct avec `clipPath` — fond bleu `#00247d`, croix diagonale + centrale blanche/rouge).
+- **Sélecteur de langue** : bouton drapeau en bas à droite du Footer (première position) ouvrant un sélecteur FR / DE / EN avec drapeaux SVG, synchronisé avec `localStorage` (clé `oxb-lang`) et le paramètre d'URL `?lang=fr|de|en`. Un lien `?lang=de` ouvre le site directement en allemand.
+- **Anti-traduction des données produits Shopify** : les titres et descriptions de produits Shopify ne sont jamais traduits côté frontend ; ils sont gérés directement dans Shopify (Storefront API) et affichés tels quels.
+
+## Internationalisation (FR / DE / EN)
+- Toutes les chaînes d'interface (navigation, mega-menu, pages, footer, composants) sont traduites dans `src/lib/i18n/locales.ts`.
+- **Architecture** : store externe partagé dans `src/lib/i18n/language.ts` (`subscribeLang`, `getLangSnapshot`, `setLangGlobal`, `initLangFromUrl`) + hook `useLanguage()` dans `src/hooks/useLanguage.ts` utilisant `useSyncExternalStore` — tous les composants partagent le même état et se re-rendent immédiatement au clic et au changement d'URL.
+- Priorité de résolution : `?lang=` URL > `localStorage` (`oxb-lang`) > `document.documentElement.lang` > `DEFAULT_LANG` (`fr`).
+- Hook `useLanguage()` fournit `lang`, `setLang(lang)`, `t(key)` et `tp(key, count)` pour les composants client.
+- Mise à jour de l'URL via `router.push('?lang=…')` préservant le pathname actuel.
+- **Étape 2 — Page d'accueil traduite** : `HeroCarousel` (12 slides + modale + UI labels), `EditorialManifesto`, `CollectionsGrid`, `PrivateSalonCTA`, `DetailLookbookGallery` — tous les textes éditoriaux et d'interface sont branchés sur `t()` avec clés `hero_s{N}_{field}`, `edito_*`, `collections_*`, `salon_*`, `lookbook_*`. Les URLs/handles de collections et les données produits Shopify restent **non traduits**.
 
 ## Page « L'Atelier » (`/latelier`)
 - **Palette alternée** : sections en `bg-[#F9F8F6]` (champagne), `bg-[#F2ECE4]` (sable), `bg-[#FAF7F3]` (ivoire), piliers en `bg-[#2D2825]` (profond chaud, texte blanc).
@@ -186,11 +198,13 @@
 
 ## Header interne (pages autres que `/`) — `src/components/navigation/HeaderInternal.tsx`
 - Composant client dédié rendu sur toutes les pages sauf `/` (choix effectué dans `layout.tsx` via `usePathname()`).
-- **Fixe en permanence** : `fixed top-0 inset-x-0 z-40 relative`, pas de masquage au scroll, pas d'apparition conditionnelle du logo, pas d'écouteur de position de scroll qui le cacherait.
-- Aucun conteneur parent ne bloque `position: fixed`.
+- **Fixe en permanence** : `fixed top-0 inset-x-0 z-50` — **ne jamais ajouter `relative` sur le `<nav>`** (la classe `relative` surcharge `fixed` dans la cascade CSS Tailwind et fait disparaître le header au scroll). Le mega-menu est positionné en `absolute` par rapport à l'item `Collections` (`relative group`), pas par rapport au `<nav>`.
+- Aucun conteneur parent ne bloque `position: fixed` (vérifié dans `layout.tsx` et les wrappers de pages internes : pas de `overflow-hidden`, `transform`, `filter`, `perspective` ou `will-change` sur les ancêtres).
 - Fond opaque `bg-[#F9F8F6] border-b border-stone-200/80 shadow-sm`, toujours visible.
 - Même contenu que le Header principal : logo à gauche (toujours visible), navigation centrée (`Collections`, `L'Atelier`, `Rendez-vous`), icônes à droite (Recherche, Compte → `/compte`, Liste de souhaits, Panier) avec badges chiffrés (`-top-1 -right-1`, `h-4 w-4 min-w-[1.25rem]`, `text-[9px]`, `bg-amber-500`).
 - Couleurs : texte/icônes en `text-[#2D2825]/90`, boutons d'action en `bg-white/80 border border-stone-200/80 text-[#2D2825]/70 hover:bg-white hover:text-[#2D2825]`.
+- **Bouton Recherche (loupe) opérationnel** : `<Link href="/collections?focusSearch=1">` — navigue vers le catalogue et focus automatiquement l'input `#collection-search` via `useEffect` dans `CollectionToolbar.tsx` (déclenché par le paramètre `focusSearch=1`).
+- **Sélecteur de langue ouvre vers le bas** : panneau `absolute top-full left-0 mt-2` (jamais `bottom-full`), pour un accès facile depuis le menu supérieur.
 - **Mega-menu identique à l'accueil (`Header.tsx`)** : panneau enfant de l'item `Collections` (`relative group`), positionné `absolute top-full left-1/2 -translate-x-1/2 mt-6 w-[90vw] max-w-5xl`, centré sous le lien "Collections", fond `bg-black/50 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl z-50`, 4 colonnes `grid grid-cols-4 gap-8`, titres `text-white`, liens `text-white/90 ... hover:text-white`. Aucun élément de la barre ni espacement parasite n'apparaît au-dessus ou en dessous du panneau.
 - Menu mobile overlay identique (fond `bg-black/90 backdrop-blur-xl`, liens sur fond blanc/10).
 - `layout.tsx` ajoute un `div` de `pt-12 md:pt-14 lg:pt-16` après `<HeaderInternal />` pour décaler le contenu sous la barre fixe (espace haut maîtrisé, proportionné à la hauteur du header interne, sans excès de vide au-dessus du fil d'Ariane ou du titre de page). **Les pages internes ne doivent pas ajouter de `pt-*`/`mt-*` en tête de leur première section : le spacer du layout fournit l'espace de respiration unique entre la barre fixe et le contenu.**

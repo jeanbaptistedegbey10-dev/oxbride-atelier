@@ -8,6 +8,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { Anton } from 'next/font/google';
+import { useLanguage } from '@/hooks/useLanguage';
 
 const anton = Anton({ subsets: ['latin'], weight: '400' });
 import {
@@ -301,7 +302,24 @@ const GRAIN_DATA_URI =
   "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")";
 
 export default function HeroCarousel() {
-  const slides = SLIDES;
+  const { t } = useLanguage();
+  const slides = SLIDES.map((slide, i) => {
+    const n = i + 1;
+    return {
+      ...slide,
+      category: t(`hero_s${n}_cat`),
+      subCategory: t(`hero_s${n}_sub`),
+      title: t(`hero_s${n}_title`),
+      ghostText: t(`hero_s${n}_ghost`),
+      description: t(`hero_s${n}_desc`),
+      craftDetails: {
+        matiere: t(`hero_s${n}_mat`),
+        confection: t(`hero_s${n}_conf`),
+        delai: t(`hero_s${n}_del`),
+        disponibilite: t(`hero_s${n}_dis`),
+      },
+    };
+  });
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [isAnimating, setIsAnimating] = useState<boolean>(false);
   const [isMobile, setIsMobile] = useState<boolean>(() => {
@@ -491,11 +509,11 @@ export default function HeroCarousel() {
           <button
             type="button"
             onClick={() => setSelectedSlideModal(currentItem)}
-            aria-label="Voir la fiche détaillée"
+            aria-label={t('hero_voir_fiche')}
             className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 shrink-0 whitespace-nowrap rounded-full border border-white/30 bg-white/10 backdrop-blur-md text-white text-[11px] uppercase tracking-wider hover:bg-white/25 transition-all duration-150"
           >
             <Compass size={13} />
-            <span>Fiche Collection</span>
+            <span>{t('hero_fiche_collection')}</span>
           </button>
         </div>
         <div
@@ -648,7 +666,7 @@ export default function HeroCarousel() {
           <div className="flex items-center gap-2 mb-1.5 sm:mb-2 text-stone-300 text-[10px] tracking-widest uppercase">
             <span>{currentItem.collection}</span>
             <span aria-hidden="true">-</span>
-            <span>SLIDE {activeIndex + 1}/{totalSlides}</span>
+            <span>{t('hero_slide_label').replace('{current}', String(activeIndex + 1)).replace('{total}', String(totalSlides))}</span>
           </div>
 
           <h1
@@ -674,7 +692,7 @@ export default function HeroCarousel() {
             <button
               type="button"
               onClick={() => navigate('prev')}
-              aria-label="Slide précédente"
+              aria-label={t('hero_slide_prev')}
               disabled={isAnimating}
               className="w-12 h-12 sm:w-16 sm:h-16 rounded-full border-2 border-white flex items-center justify-center text-white bg-transparent transition-all duration-150 hover:scale-[1.08] hover:bg-white/12 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
@@ -684,7 +702,7 @@ export default function HeroCarousel() {
             <button
               type="button"
               onClick={() => navigate('next')}
-              aria-label="Slide suivante"
+              aria-label={t('hero_slide_next')}
               disabled={isAnimating}
               className="w-12 h-12 sm:w-16 sm:h-16 rounded-full border-2 border-white flex items-center justify-center text-white bg-transparent transition-all duration-150 hover:scale-[1.08] hover:bg-white/12 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
@@ -697,7 +715,7 @@ export default function HeroCarousel() {
                   key={i}
                   type="button"
                   onClick={() => goToSlide(i)}
-                  aria-label={`Aller au slide ${i + 1}`}
+                  aria-label={t('hero_go_to_slide').replace('{n}', String(i + 1))}
                   className="p-1 focus:outline-none"
                 >
                   <span
@@ -727,7 +745,7 @@ export default function HeroCarousel() {
             }}
           >
             <span className="group-hover:opacity-100 transition-opacity whitespace-nowrap">
-              DÉCOUVRIR LA COLLECTION
+              {t('hero_decouvrir')}
             </span>
             <ArrowRight
               className="w-6 h-6 sm:w-10 sm:h-10 transition-transform group-hover:translate-x-2"
@@ -766,7 +784,7 @@ export default function HeroCarousel() {
                   {selectedSlideModal.title}
                 </h2>
                 <div className="flex items-center gap-2 text-xs text-white/60 mt-1 font-mono">
-                  <span>Destination URL:</span>
+                  <span>{t('hero_destination_url')}:</span>
                   <code className="text-white/90 bg-white/10 px-2 py-0.5 rounded text-[11px]">
                     {selectedSlideModal.link}
                   </code>
@@ -777,7 +795,7 @@ export default function HeroCarousel() {
                 type="button"
                 onClick={() => setSelectedSlideModal(null)}
                 className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-white hover:bg-white/10 transition-colors shrink-0"
-                aria-label="Fermer la fiche"
+                aria-label={t('hero_fermer_fiche')}
               >
                 <X size={20} />
               </button>
@@ -805,7 +823,7 @@ export default function HeroCarousel() {
                 <div className="space-y-2.5 text-xs">
                   <div className="p-2.5 bg-white/5 rounded-lg border border-white/10">
                     <span className="text-white/50 block text-[10px] uppercase tracking-wider">
-                      Matières Nobles
+                      {t('hero_materie_nobles')}
                     </span>
                     <span className="font-semibold text-white/95">
                       {selectedSlideModal.craftDetails.matiere}
@@ -814,7 +832,7 @@ export default function HeroCarousel() {
 
                   <div className="p-2.5 bg-white/5 rounded-lg border border-white/10">
                     <span className="text-white/50 block text-[10px] uppercase tracking-wider">
-                      Confection
+                      {t('hero_confection')}
                     </span>
                     <span className="font-semibold text-white/95">
                       {selectedSlideModal.craftDetails.confection}
@@ -823,7 +841,7 @@ export default function HeroCarousel() {
 
                   <div className="p-2.5 bg-white/5 rounded-lg border border-white/10">
                     <span className="text-white/50 block text-[10px] uppercase tracking-wider">
-                      Délai
+                      {t('hero_delai')}
                     </span>
                     <span className="font-semibold text-white/95">
                       {selectedSlideModal.craftDetails.delai}
@@ -832,7 +850,7 @@ export default function HeroCarousel() {
 
                   <div className="p-2.5 bg-white/5 rounded-lg border border-white/10">
                     <span className="text-white/50 block text-[10px] uppercase tracking-wider">
-                      Disponibilité
+                      {t('hero_disponibilite')}
                     </span>
                     <span className="font-semibold text-white/95">
                       {selectedSlideModal.craftDetails.disponibilite}
@@ -843,7 +861,7 @@ export default function HeroCarousel() {
             </div>
             <div className="mb-5">
               <span className="text-[10px] uppercase tracking-wider text-white/50 block mb-2">
-                Parcourir le catalogue complet (12 univers)
+                {t('hero_parcourir_catalogue').replace('{count}', String(totalSlides))}
               </span>
               <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin">
                 {slides.map((slide, idx) => (
@@ -869,7 +887,7 @@ export default function HeroCarousel() {
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-white/10">
               <div className="flex items-center gap-2 text-xs text-white/70 w-full sm:w-auto">
                 <Sparkles size={14} className="text-amber-400" />
-                <span>Atelier Privé Place Vendôme & Paris 8e</span>
+                <span>{t('hero_atelier_prive')}</span>
               </div>
 
               <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
@@ -886,12 +904,12 @@ export default function HeroCarousel() {
                   {appointmentBooked ? (
                     <>
                       <CheckCircle2 size={15} className="text-emerald-400" />
-                      <span>Rendez-vous Noté</span>
+                      <span>{t('hero_rendez_vous_note')}</span>
                     </>
                   ) : (
                     <>
                       <Calendar size={14} />
-                      <span>Réserver un Essayage</span>
+                      <span>{t('hero_reserver')}</span>
                     </>
                   )}
                 </button>
@@ -906,7 +924,7 @@ export default function HeroCarousel() {
                     window.location.hash = selectedSlideModal.link;
                   }}
                 >
-                  <span>Accéder à la Collection</span>
+                  <span>{t('hero_acceder_collection')}</span>
                   <ExternalLink size={14} />
                 </a>
               </div>

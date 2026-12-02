@@ -17,6 +17,7 @@ import Link from 'next/link';
 import React from 'react';
 import { getLookbookProducts } from '@/lib/shopify/queries';
 import type { LookbookProductData } from '@/types/shopify';
+import { useLanguage } from '@/hooks/useLanguage';
 
 interface DetailLookbookGalleryProps {
   className?: string;
@@ -27,6 +28,7 @@ interface DetailLookbookGalleryProps {
  * Gère son propre état `currentImageIndex` pour le carrousel.
  */
 function ProductCard({ piece }: { piece: LookbookProductData }) {
+  const { t } = useLanguage();
   const [currentImageIndex, setCurrentImageIndex] = React.useState(0);
 
   const imageCount = piece.images.length;
@@ -69,7 +71,7 @@ function ProductCard({ piece }: { piece: LookbookProductData }) {
                   e.preventDefault();
                   goToPrev();
                 }}
-                aria-label="Image précédente"
+                aria-label={t('lookbook_img_prev')}
                 className="absolute left-4 top-1/2 -translate-y-1/2 z-20 m-0 p-0 w-12 h-12 flex items-center justify-center leading-none opacity-0 group-hover:opacity-100 transition-opacity duration-300"
               >
                 <span className="absolute inset-0 bg-stone-900/40 backdrop-blur-sm rounded-full transition-all duration-300 hover:bg-stone-900/70" />
@@ -84,7 +86,7 @@ function ProductCard({ piece }: { piece: LookbookProductData }) {
                   e.preventDefault();
                   goToNext();
                 }}
-                aria-label="Image suivante"
+                aria-label={t('lookbook_img_next')}
                 className="absolute right-4 top-1/2 -translate-y-1/2 z-20 m-0 p-0 w-12 h-12 flex items-center justify-center leading-none opacity-0 group-hover:opacity-100 transition-opacity duration-300"
               >
                 <span className="absolute inset-0 bg-stone-900/40 backdrop-blur-sm rounded-full transition-all duration-300 hover:bg-stone-900/70" />
@@ -105,7 +107,7 @@ function ProductCard({ piece }: { piece: LookbookProductData }) {
                     e.preventDefault();
                     setCurrentImageIndex(idx);
                   }}
-                  aria-label={`Image ${idx + 1}`}
+                  aria-label={t('lookbook_img_n').replace('{n}', String(idx + 1))}
                   className={`w-2 h-2 rounded-full transition-all duration-300 ${
                     currentImageIndex === idx
                       ? 'bg-white scale-125'
@@ -135,6 +137,7 @@ function ProductCard({ piece }: { piece: LookbookProductData }) {
  * la grille reste vide.
  */
 export default function DetailLookbookGallery({ className }: DetailLookbookGalleryProps) {
+  const { t } = useLanguage();
   const [pieces, setPieces] = React.useState<LookbookProductData[]>([]);
   const [isLoaded, setIsLoaded] = React.useState(false);
 
@@ -161,15 +164,13 @@ export default function DetailLookbookGallery({ className }: DetailLookbookGalle
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
         <div className="text-center lg:text-left max-w-3xl lg:max-w-full mb-10 lg:mb-16">
           <span className="block text-[10px] lg:text-xs uppercase tracking-widest text-amber-700/90 font-cinzel font-medium leading-none mb-3">
-            L’Art du Détail
+            {t('lookbook_sub')}
           </span>
           <h2 id="lookbook-title" className="text-4xl lg:text-6xl font-serif font-bold leading-[1] tracking-tight mb-4">
-            La Noblesse des Matières
+            {t('lookbook_title')}
           </h2>
           <p className="text-lg lg:text-xl text-stone-700 leading-relaxed max-w-xl">
-            Soie, dentelle de Chantilly, broderies main : chaque matière raconte
-            l’exigence d’un geste couture. Découvrez les pièces sélectionnées de
-            notre lookbook.
+            {t('lookbook_desc')}
           </p>
         </div>
 

@@ -18,6 +18,7 @@ import { Calendar, MapPin, Smartphone } from 'lucide-react';
 import { getPrivateSalonExperience } from '@/lib/shopify/queries';
 import type { PrivateSalonExperienceData } from '@/types/shopify';
 import { PRIVATE_SALON_FALLBACK } from '@/types/shopify';
+import { useLanguage } from '@/hooks/useLanguage';
 
 interface PrivateSalonCTAProps {
   className?: string;
@@ -82,13 +83,27 @@ function SalonSkeleton() {
 }
 
 export default function PrivateSalonCTA({ className }: PrivateSalonCTAProps) {
+  const { t } = useLanguage();
   const [data, setData] = React.useState<PrivateSalonExperienceData | null>(null);
+
+  const fallback: PrivateSalonExperienceData = {
+    ...PRIVATE_SALON_FALLBACK,
+    titre: t('salon_title'),
+    sousTitre: t('salon_sub'),
+    description: t('salon_desc'),
+    parisAdresse: t('salon_paris_addr'),
+    parisDetail: t('salon_paris_detail'),
+    beninAdresse: t('salon_benin_addr'),
+    beninDetail: t('salon_benin_detail'),
+    contactLabel: t('salon_contact_btn'),
+    reservationLabel: t('salon_reservation'),
+  };
 
   React.useEffect(() => {
     let mounted = true;
     getPrivateSalonExperience({ cache: 'no-store' }).then((result) => {
       if (mounted) {
-        setData(result ?? PRIVATE_SALON_FALLBACK);
+        setData(result ?? fallback);
       }
     });
     return () => {
@@ -97,7 +112,7 @@ export default function PrivateSalonCTA({ className }: PrivateSalonCTAProps) {
   }, []);
 
   const isSkeleton = data === null;
-  const content: PrivateSalonExperienceData = { ...PRIVATE_SALON_FALLBACK, ...(data ?? {}) };
+  const content: PrivateSalonExperienceData = { ...fallback, ...(data ?? {}) };
 
   const animate = {
     initial: { opacity: 0, y: 24 },
@@ -196,7 +211,7 @@ export default function PrivateSalonCTA({ className }: PrivateSalonCTAProps) {
                 <Smartphone className="w-6 h-6 text-amber-700 flex-shrink-0 mt-[2px]" aria-hidden="true" />
                 <div>
                   <span className="block text-[10px] uppercase tracking-[0.2em] text-stone-500 font-medium">
-                    Contact & Réservation
+                    {t('salon_contact')}
                   </span>
                   <p className="text-sm text-stone-600 leading-relaxed mt-1">
                     {content.contactEmail} · {content.contactPhone}

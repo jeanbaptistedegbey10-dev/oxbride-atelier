@@ -19,6 +19,7 @@ import { motion } from "framer-motion";
 import React from "react";
 import { getCollections } from "@/lib/shopify/queries";
 import type { CollectionData } from "@/types/shopify";
+import { useLanguage } from "@/hooks/useLanguage";
 
 interface CollectionsGridProps {
   className?: string;
@@ -80,6 +81,7 @@ function getSortPosition(collection: CollectionData): number {
 }
 
 export default function CollectionsGrid({ className }: CollectionsGridProps) {
+  const { t } = useLanguage();
   const [data, setData] = React.useState<CollectionData[] | null>(null);
 
   React.useEffect(() => {
@@ -121,11 +123,11 @@ export default function CollectionsGrid({ className }: CollectionsGridProps) {
         <div className="text-center lg:text-left max-w-3xl lg:max-w-full mb-16 lg:mb-24">
           <motion.div {...animate} transition={{ ...animate.transition, delay: 0 }}>
             <span className="block text-[10px] lg:text-xs uppercase tracking-widest text-amber-700/90 font-cinzel font-medium leading-none mb-3">
-              Les Univers de la Maison
+              {t('collections_univers')}
             </span>
           </motion.div>
           <motion.h2 {...animate} transition={{ ...animate.transition, delay: 0.1 }} id="collections-grid-title">
-            Nos Collections
+            {t('collections_title')}
           </motion.h2>
         </div>
 

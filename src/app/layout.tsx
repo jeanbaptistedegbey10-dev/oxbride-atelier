@@ -1,5 +1,6 @@
 'use client';
 
+import { Suspense } from 'react';
 import Header from "@/components/navigation/Header";
 import HeaderInternal from "@/components/navigation/HeaderInternal";
 import Footer from "@/components/layout/Footer";
@@ -49,7 +50,9 @@ export default function RootLayout({
               <div className="flex-1">{children}</div>
 
               {/* Pied de page global */}
-              <Footer />
+              <Suspense fallback={<div className="h-24 animate-pulse rounded-2xl bg-[#F2ECE4] w-3/4" />}>
+                <Footer />
+              </Suspense>
 
               {/* Tiroirs panier & liste de souhaits */}
               <CartDrawer />
